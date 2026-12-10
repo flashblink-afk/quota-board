@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>AI 額度</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI 額度">
+<meta name="theme-color" content="#0f1419">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: dark; --bg:#0f1419; --card:#1a2129; --line:#2a3440; --txt:#e6edf3; --sub:#8b98a5; --ok:#3fb68b; --bad:#f0585a; --warn:#e3b341; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+body { padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px); max-width: 640px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 18px 0 4px; }
+.hidden { display: none !important; }
+#lock { margin-top: 18vh; text-align: center; }
+#lock input { width: 100%; max-width: 320px; padding: 12px; font-size: 18px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--txt); text-align: center; }
+button { padding: 11px 22px; font-size: 16px; border-radius: 10px; border: 0; background: #2f81f7; color: #fff; margin-top: 12px; }
+button.ghost { background: transparent; border: 1px solid var(--line); color: var(--sub); margin: 0; padding: 6px 12px; font-size: 13px; }
+#msg { color: var(--bad); min-height: 1.5em; margin-top: 10px; }
+#top { display: flex; justify-content: space-between; align-items: center; }
+#expired { background: var(--bad); color: #fff; font-weight: 700; text-align: center; padding: 10px; border-radius: 10px; margin: 10px 0; }
+#sub { color: var(--sub); font-size: 13px; }
+#failmsg { color: var(--warn); font-size: 13px; min-height: 1em; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+.card .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card .name { font-size: 18px; font-weight: 700; }
+.card .upd { color: var(--sub); font-size: 13px; margin-left: auto; }
+.tag { background: var(--warn); color: #000; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; }
+.err { color: var(--warn); font-size: 13px; margin-top: 4px; }
+.bucket { margin-top: 14px; }
+.bucket .row { display: flex; justify-content: space-between; font-size: 14px; }
+.bar { height: 12px; background: #2b3540; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.fill { height: 100%; background: var(--ok); border-radius: 6px; }
+.fill.low { background: var(--bad); }
+.reset { color: var(--sub); font-size: 13px; }
+.note { color: var(--warn); font-size: 12px; }
+body.expired .card { filter: grayscale(1); opacity: .55; }
+</style>
+</head>
+<body>
+<section id="lock" class="hidden">
+  <h1>AI 額度</h1>
+  <p id="hint" style="color:var(--sub)">請輸入密碼</p>
+  <input id="pw" type="password" autocomplete="off" autocapitalize="off" placeholder="密碼">
+  <div><button id="go" type="button">解鎖</button></div>
+  <div id="msg"></div>
+</section>
+<main id="board" class="hidden">
+  <div id="top"><h1>AI 額度</h1><button id="logout" class="ghost" type="button">登出／清除密碼</button></div>
+  <div id="expired" class="hidden">資料過期</div>
+  <div id="sub"></div>
+  <div id="failmsg"></div>
+  <div id="cards"></div>
+</main>
+<script>
+"use strict";
+// ==BEGIN decryptQuota==
+const PBKDF2_ITER = 200000;
+async function decryptQuota(arrayBuffer, password) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const magic = [0x53, 0x61, 0x6c, 0x74, 0x65, 0x64, 0x5f, 0x5f]; // "Salted__"
+  if (bytes.length < 32 || (bytes.length - 16) % 16 !== 0) throw new Error("format");
+  for (let i = 0; i < 8; i++) if (bytes[i] !== magic[i]) throw new Error("format");
+  const salt = bytes.slice(8, 16);
+  const body = bytes.slice(16);
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: salt, iterations: PBKDF2_ITER, hash: "SHA-256" }, baseKey, 384));
+  const aesKey = await crypto.subtle.importKey("raw", bits.slice(0, 32), { name: "AES-CBC" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, aesKey, body);
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(plain);
+  const data = JSON.parse(text);
+  if (!data || !Array.isArray(data.providers)) throw new Error("shape");
+  return data;
+}
+// ==END decryptQuota==
+
+const STORE_KEY = "qb_pw";
+const STALE_MS = 2 * 3600 * 1000;      // 超過 2 小時沒更新 → 資料過期
+const REFETCH_TICKS = 300;             // 每 300 次心跳（5 分鐘）重抓
+const $ = (id) => document.getElementById(id);
+const st = { pw: null, data: null, shape: "", nodes: [], tick: 0, busy: false };
+
+// ---------- 時間（一律台北） ----------
+const fmtDay = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23",
+  month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtHM = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23",
+  hour: "2-digit", minute: "2-digit" });
+function parts(fmt, d) { const o = {}; for (const p of fmt.formatToParts(d)) o[p.type] = p.value; return o; }
+function hm(d) { const p = parts(fmtHM, d); return p.hour + ":" + p.minute; }
+function monthDayHM(d) { const p = parts(fmtDay, d); return p.month + "月" + p.day + "日 " + p.hour + ":" + p.minute; }
+function toDate(s) { const d = new Date(s); return isNaN(d.getTime()) ? null : d; }
+function countdown(ms) {
+  if (ms <= 0) return "已到重置時間，等待下次更新";
+  const m = Math.floor(ms / 60000);
+  return "還有 " + Math.floor(m / 1440) + " 天 " + Math.floor((m % 1440) / 60) + " 小時 " + (m % 60) + " 分";
+}
+
+// ---------- 畫面建立（只在第一次或資料結構改變時） ----------
+function mk(tag, cls, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+function shapeOf(d) { return d.providers.map((p) => p.name + ":" + (p.buckets || []).length).join("|"); }
+function build(d) {
+  const root = $("cards");
+  root.textContent = "";
+  st.nodes = d.providers.map((p) => {
+    const card = mk("div", "card", root);
+    const head = mk("div", "head", card);
+    const n = { card, name: mk("span", "name", head), tag: mk("span", "tag", head), upd: mk("span", "upd", head),
+      err: mk("div", "err", card), buckets: [] };
+    for (let i = 0; i < (p.buckets || []).length; i++) {
+      const box = mk("div", "bucket", card);
+      const row = mk("div", "row", box);
+      const b = { label: mk("span", "", row), pct: mk("span", "pct", row), fill: null, reset: null, note: null, resetAt: null };
+      const bar = mk("div", "bar", box);
+      b.fill = mk("div", "fill", bar);
+      b.reset = mk("div", "reset", box);
+      b.note = mk("div", "note", box);
+      n.buckets.push(b);
+    }
+    return n;
+  });
+  st.shape = shapeOf(d);
+}
+function paint(d) {
+  if (st.shape !== shapeOf(d)) build(d);
+  d.providers.forEach((p, i) => {
+    const n = st.nodes[i];
+    n.name.textContent = p.name;
+    const stale = p.ok === false || p.stale === true;
+    n.tag.textContent = stale ? "舊資料" : "";
+    n.tag.classList.toggle("hidden", !stale);
+    const c = toDate(p.checked_at);
+    n.upd.textContent = c ? "更新於 " + hm(c) : "";
+    n.err.textContent = p.error ? String(p.error) : "";
+    n.err.classList.toggle("hidden", !p.error);
+    (p.buckets || []).forEach((bk, j) => {
+      const b = n.buckets[j];
+      const rem = Math.max(0, Math.min(100, Math.round(Number(bk.remaining))));
+      b.label.textContent = bk.label;
+      b.pct.textContent = "剩餘 " + rem + "%";
+      b.fill.style.width = rem + "%";
+      b.fill.classList.toggle("low", rem < 20);
+      b.resetAt = bk.reset_at ? toDate(bk.reset_at) : null;
+      b.noteText = bk.note || "";
+      if (b.resetAt) {
+        b.note.textContent = b.noteText;
+        b.note.classList.toggle("hidden", !b.noteText);
+      } else {
+        b.note.textContent = "";
+        b.note.classList.add("hidden");
+      }
+    });
+  });
+  const u = toDate(d.updated_at);
+  $("sub").textContent = u ? "整份資料更新於 " + monthDayHM(u) : "";
+  updateTick();
+}
+function updateTick() {
+  const d = st.data;
+  if (!d) return;
+  const now = Date.now();
+  const u = toDate(d.updated_at);
+  const expired = !u || now - u.getTime() > STALE_MS;
+  $("expired").classList.toggle("hidden", !expired);
+  document.body.classList.toggle("expired", expired);
+  d.providers.forEach((p, i) => {
+    (p.buckets || []).forEach((bk, j) => {
+      const b = st.nodes[i] && st.nodes[i].buckets[j];
+      if (!b) return;
+      b.reset.textContent = b.resetAt
+        ? monthDayHM(b.resetAt) + " 重置．" + countdown(b.resetAt.getTime() - now)
+        : (b.noteText || "");
+    });
+  });
+}
+
+// ---------- 畫面切換 ----------
+function showLock(msg) {
+  $("board").classList.add("hidden");
+  $("lock").classList.remove("hidden");
+  $("pw").value = "";
+  $("msg").textContent = msg || "";
+}
+function showBoard() {
+  $("lock").classList.add("hidden");
+  $("board").classList.remove("hidden");
+}
+function storeGet() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+function storeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* 讀寫不到就算了，下次再問 */ } }
+function storeDel() { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 忽略 */ } }
+
+// ---------- 抓取與解密 ----------
+async function fetchEnc() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const r = await fetch("quota.enc?t=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
+    if (!r.ok) throw new Error("http " + r.status);
+    return await r.arrayBuffer();
+  } finally { clearTimeout(timer); }
+}
+async function load(typedPw) {
+  if (st.busy) return;
+  st.busy = true;
+  const pw = typedPw != null ? typedPw : st.pw;
+  try {
+    let buf;
+    try {
+      buf = await fetchEnc();
+    } catch (e) {
+      // 抓不到：有舊畫面就保留，沒有就留在密碼畫面並提示；不當機
+      if (st.data) $("failmsg").textContent = "這次更新失敗，顯示上次資料";
+      else showLock("讀取失敗，請稍後再試");   // 還沒有任何資料可顯示
+      return;
+    }
+    let data;
+    try {
+      data = await decryptQuota(buf, pw);
+    } catch (e) {
+      // 任何解密／格式失敗：只顯示「密碼不對」，不顯示任何數字
+      st.pw = null; st.data = null; st.shape = ""; st.nodes = [];
+      $("cards").textContent = "";
+      storeDel();
+      showLock("密碼不對");
+      return;
+    }
+    st.pw = pw;
+    storeSet(pw);
+    st.data = data;
+    $("failmsg").textContent = "";
+    showBoard();
+    paint(data);
+  } finally { st.busy = false; }
+}
+function logout() {
+  storeDel();
+  st.pw = null; st.data = null; st.shape = ""; st.nodes = [];
+  $("cards").textContent = "";
+  $("sub").textContent = "";
+  $("failmsg").textContent = "";
+  $("expired").classList.add("hidden");
+  document.body.classList.remove("expired");
+  showLock("");
+}
+
+// ---------- 啟動 ----------
+$("go").addEventListener("click", () => { const v = $("pw").value; $("pw").value = ""; if (v) load(v); });
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").click(); });
+$("logout").addEventListener("click", logout);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.pw) load(); });
+// 全頁唯一一個計時器：每秒更新倒數與過期判斷，每 5 分鐘重抓一次
+setInterval(() => {
+  st.tick++;
+  updateTick();
+  if (st.pw && st.tick % REFETCH_TICKS === 0) load();
+}, 1000);
+const saved = storeGet();
+if (saved) { st.pw = saved; load(); } else { showLock(""); }
+</script>
+</body>
+</html>
