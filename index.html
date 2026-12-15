@@ -7,16 +7,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AI 額度">
+<meta name="apple-mobile-web-app-title" content="額度">
 <meta name="theme-color" content="#0f1419">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root { color-scheme: dark; --bg:#0f1419; --card:#1a2129; --line:#2a3440; --txt:#e6edf3; --sub:#8b98a5; --ok:#3fb68b; --bad:#f0585a; --warn:#e3b341; }
+:root { color-scheme: dark; --bg:#0f1419; --card:#1a2129; --line:#2a3440; --txt:#e6edf3; --sub:#8b98a5; --ok:#3fb68b; --bad:#f0585a; --warn:#e3b341; --orange:#f0883e; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--txt);
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-body { padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px); max-width: 640px; margin: 0 auto; }
+body { padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px); max-width: 640px; margin: 0 auto; }
 h1 { font-size: 20px; margin: 18px 0 4px; }
 .hidden { display: none !important; }
 #lock { margin-top: 18vh; text-align: center; }
@@ -39,7 +41,10 @@ button.ghost { background: transparent; border: 1px solid var(--line); color: va
 .bucket .row { display: flex; justify-content: space-between; font-size: 14px; }
 .bar { height: 12px; background: #2b3540; border-radius: 6px; overflow: hidden; margin: 6px 0; }
 .fill { height: 100%; background: var(--ok); border-radius: 6px; }
-.fill.low { background: var(--bad); }
+/* 2026-12-15 三段顏色（家暉選）：剩不到 30% 黃、低於 20% 橘、低於 10% 紅；其他維持原本綠色 */
+.fill.lv-yellow { background: var(--warn); }
+.fill.lv-orange { background: var(--orange); }
+.fill.lv-red, .fill.low { background: var(--bad); }
 .reset { color: var(--sub); font-size: 13px; }
 .note { color: var(--warn); font-size: 12px; }
 body.expired .card { filter: grayscale(1); opacity: .55; }
@@ -107,6 +112,7 @@ function countdown(ms) {
 
 // ---------- 畫面建立（只在第一次或資料結構改變時） ----------
 function mk(tag, cls, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+function levelClass(rem) { return rem < 10 ? "lv-red" : rem < 20 ? "lv-orange" : rem < 30 ? "lv-yellow" : ""; }
 function shapeOf(d) { return d.providers.map((p) => p.name + ":" + (p.buckets || []).length).join("|"); }
 function build(d) {
   const root = $("cards");
@@ -148,7 +154,9 @@ function paint(d) {
       b.label.textContent = bk.label;
       b.pct.textContent = "剩餘 " + rem + "%";
       b.fill.style.width = rem + "%";
-      b.fill.classList.toggle("low", rem < 20);
+      b.fill.classList.remove("lv-yellow", "lv-orange", "lv-red", "low");
+      const lv = levelClass(rem);
+      if (lv) b.fill.classList.add(lv);
       b.resetAt = bk.reset_at ? toDate(bk.reset_at) : null;
       b.noteText = bk.note || "";
       if (b.resetAt) {
