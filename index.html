@@ -19,7 +19,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--txt);
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
 body { padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px); max-width: 640px; margin: 0 auto; }
-h1 { font-size: 20px; margin: 18px 0 4px; }
+h1 { font-size: 20px; margin: 18px 0 4px; white-space: nowrap; }
 .hidden { display: none !important; }
 #lock { margin-top: 18vh; text-align: center; }
 #lock input { width: 100%; max-width: 320px; padding: 12px; font-size: 18px; border-radius: 10px; border: 1px solid var(--line);
@@ -48,6 +48,30 @@ button.ghost { background: transparent; border: 1px solid var(--line); color: va
 .reset { color: var(--sub); font-size: 13px; }
 .note { color: var(--warn); font-size: 12px; }
 body.expired .card { filter: grayscale(1); opacity: .55; }
+/* 2026-12-15 角色＋電量樣式（家暉選）：每家一個原創角色（純 SVG，非現成動漫角色）＋電池圖示 */
+.chead { display: flex; align-items: center; gap: 12px; }
+.avatar { flex: 0 0 76px; width: 76px; height: 76px; }
+.avatar svg { width: 100%; height: 100%; display: block; }
+.cinfo { flex: 1 1 auto; min-width: 0; }
+.crow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cbatt { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.cbatt .batt { width: 92px; height: 26px; }
+.cbatt .cpct { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
+.clabel { color: var(--sub); font-size: 12px; margin-top: 2px; }
+.batt { position: relative; display: inline-block; border: 2px solid #8b98a5; border-radius: 6px; padding: 2px; background: #11171d; vertical-align: middle; }
+.batt::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 4px; height: 40%; background: #8b98a5; border-radius: 0 2px 2px 0; }
+.batt .bfill { display: block; height: 100%; border-radius: 3px; background: var(--ok); transition: width .3s; }
+.batt.lv-yellow { border-color: var(--warn); } .batt.lv-yellow::after { background: var(--warn); } .batt.lv-yellow .bfill { background: var(--warn); }
+.batt.lv-orange { border-color: var(--orange); } .batt.lv-orange::after { background: var(--orange); } .batt.lv-orange .bfill { background: var(--orange); }
+.batt.lv-red { border-color: var(--bad); } .batt.lv-red::after { background: var(--bad); } .batt.lv-red .bfill { background: var(--bad); }
+.pct.lv-yellow { color: var(--warn); } .pct.lv-orange { color: var(--orange); } .pct.lv-red { color: var(--bad); }
+.cpct.lv-yellow { color: var(--warn); } .cpct.lv-orange { color: var(--orange); } .cpct.lv-red { color: var(--bad); }
+.bucket .row { align-items: center; }
+.bucket .row .batt { width: 54px; height: 18px; margin-left: auto; margin-right: 14px; }
+.bucket .bar { display: none; }
+.legend { color: var(--sub); font-size: 12px; margin: 8px 0 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+@media (max-width: 380px) { .avatar { flex-basis: 64px; width: 64px; height: 64px; } .cbatt .batt { width: 78px; } }
 </style>
 </head>
 <body>
@@ -63,6 +87,7 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
   <div id="expired" class="hidden">資料過期</div>
   <div id="sub"></div>
   <div id="failmsg"></div>
+  <div class="legend">電量顏色：<i style="background:var(--ok)"></i>剩 30% 以上<i style="background:var(--warn)"></i>不到 30%<i style="background:var(--orange)"></i>低於 20%<i style="background:var(--bad)"></i>低於 10%</div>
   <div id="cards"></div>
 </main>
 <script>
@@ -113,19 +138,107 @@ function countdown(ms) {
 // ---------- 畫面建立（只在第一次或資料結構改變時） ----------
 function mk(tag, cls, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 function levelClass(rem) { return rem < 10 ? "lv-red" : rem < 20 ? "lv-orange" : rem < 30 ? "lv-yellow" : ""; }
+// ---------- 原創角色（純 SVG，非現成動漫角色） ----------
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function face(g, cx, cy, mood) {
+  svgEl("circle", { cx: cx - 7, cy: cy, r: 2.6, fill: "#1b1f24" }, g);
+  svgEl("circle", { cx: cx + 7, cy: cy, r: 2.6, fill: "#1b1f24" }, g);
+  svgEl("circle", { cx: cx - 6.2, cy: cy - 0.9, r: 0.9, fill: "#fff" }, g);
+  svgEl("circle", { cx: cx + 7.8, cy: cy - 0.9, r: 0.9, fill: "#fff" }, g);
+  const d = mood === "low" ? "M" + (cx - 5) + " " + (cy + 9) + " Q" + cx + " " + (cy + 5) + " " + (cx + 5) + " " + (cy + 9)
+    : "M" + (cx - 5) + " " + (cy + 6) + " Q" + cx + " " + (cy + 11) + " " + (cx + 5) + " " + (cy + 6);
+  svgEl("path", { d: d, stroke: "#1b1f24", "stroke-width": 1.8, fill: "none", "stroke-linecap": "round" }, g);
+  svgEl("circle", { cx: cx - 12, cy: cy + 4, r: 2.4, fill: "#ff8a80", opacity: .55 }, g);
+  svgEl("circle", { cx: cx + 12, cy: cy + 4, r: 2.4, fill: "#ff8a80", opacity: .55 }, g);
+}
+const CHARACTERS = {
+  claude: function (svg, mood) {  // 陶土色小書靈：圓滾滾、頭頂捲毛、抱著書
+    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
+    svgEl("path", { d: "M40 13 Q44 4 51 8", stroke: "#d97757", "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, svg);
+    svgEl("circle", { cx: 40, cy: 40, r: 26, fill: "#d97757" }, svg);
+    face(svg, 40, 37, mood);
+    svgEl("rect", { x: 27, y: 52, width: 26, height: 11, rx: 2, fill: "#fff4e6" }, svg);
+    svgEl("path", { d: "M40 52 V63", stroke: "#d97757", "stroke-width": 1.5 }, svg);
+  },
+  agy: function (svg, mood) {  // 藍色小星星，戴小耳機
+    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
+    svgEl("path", { d: "M40 8 L48.5 28.5 L70.5 30 L53.5 44 L59 65.5 L40 53.5 L21 65.5 L26.5 44 L9.5 30 L31.5 28.5 Z",
+      fill: "#4c8dff", stroke: "#4c8dff", "stroke-width": 6, "stroke-linejoin": "round" }, svg);
+    svgEl("path", { d: "M22 30 Q40 12 58 30", stroke: "#c9d6ff", "stroke-width": 3, fill: "none" }, svg);
+    svgEl("rect", { x: 18, y: 28, width: 6, height: 10, rx: 2, fill: "#c9d6ff" }, svg);
+    svgEl("rect", { x: 56, y: 28, width: 6, height: 10, rx: 2, fill: "#c9d6ff" }, svg);
+    face(svg, 40, 38, mood);
+  },
+  codex: function (svg, mood) {  // 綠色小方塊機器人，頭頂天線
+    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
+    svgEl("path", { d: "M40 16 V8", stroke: "#7ee0b8", "stroke-width": 3, "stroke-linecap": "round" }, svg);
+    svgEl("circle", { cx: 40, cy: 6, r: 3.5, fill: "#7ee0b8" }, svg);
+    svgEl("rect", { x: 14, y: 16, width: 52, height: 50, rx: 14, fill: "#2fbf8f" }, svg);
+    svgEl("rect", { x: 20, y: 24, width: 40, height: 30, rx: 9, fill: "#d9fff1" }, svg);
+    face(svg, 40, 37, mood);
+    svgEl("rect", { x: 8, y: 34, width: 6, height: 14, rx: 3, fill: "#239a72" }, svg);
+    svgEl("rect", { x: 66, y: 34, width: 6, height: 14, rx: 3, fill: "#239a72" }, svg);
+  },
+  grok: function (svg, mood) {  // 紫色小雲朵，閃電小徽章
+    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
+    svgEl("circle", { cx: 26, cy: 40, r: 14, fill: "#9b7bff" }, svg);
+    svgEl("circle", { cx: 54, cy: 40, r: 14, fill: "#9b7bff" }, svg);
+    svgEl("circle", { cx: 40, cy: 30, r: 17, fill: "#9b7bff" }, svg);
+    svgEl("rect", { x: 14, y: 38, width: 52, height: 24, rx: 12, fill: "#9b7bff" }, svg);
+    face(svg, 40, 40, mood);
+    svgEl("path", { d: "M61 7 L54 18 H59 L55 28 L65 15 H60 Z", fill: "#ffe066" }, svg);
+  },
+  other: function (svg, mood) {  // 灰色小水滴：備用
+    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
+    svgEl("path", { d: "M40 8 C52 26 64 36 64 48 A24 24 0 1 1 16 48 C16 36 28 26 40 8 Z", fill: "#8b98a5" }, svg);
+    face(svg, 40, 46, mood);
+  },
+};
+function charKey(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.includes("claude")) return "claude";
+  if (n.includes("antigravity") || n.includes("agy")) return "agy";
+  if (n.includes("codex")) return "codex";
+  if (n.includes("grok")) return "grok";
+  return "other";
+}
+function drawChar(svg, name, mood) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  CHARACTERS[charKey(name)](svg, mood);
+}
+function mkBatt(parent) { const b = mk("span", "batt", parent); const f = mk("span", "bfill", b); return { batt: b, fill: f }; }
+function setBatt(o, rem) {
+  o.fill.style.width = rem + "%";
+  o.batt.classList.remove("lv-yellow", "lv-orange", "lv-red");
+  const lv = levelClass(rem);
+  if (lv) o.batt.classList.add(lv);
+  return lv;
+}
 function shapeOf(d) { return d.providers.map((p) => p.name + ":" + (p.buckets || []).length).join("|"); }
 function build(d) {
   const root = $("cards");
   root.textContent = "";
   st.nodes = d.providers.map((p) => {
     const card = mk("div", "card", root);
-    const head = mk("div", "head", card);
-    const n = { card, name: mk("span", "name", head), tag: mk("span", "tag", head), upd: mk("span", "upd", head),
+    const ch = mk("div", "chead", card);
+    const av = mk("div", "avatar", ch);
+    const svg = svgEl("svg", { viewBox: "0 0 80 76", role: "img", "aria-label": p.name + " 的角色" }, av);
+    const info = mk("div", "cinfo", ch);
+    const head = mk("div", "crow", info);
+    const n = { card, svg, charMood: null, name: mk("span", "name", head), tag: mk("span", "tag", head), upd: mk("span", "upd", head),
       err: mk("div", "err", card), buckets: [] };
+    const cb = mk("div", "cbatt", info);
+    const main = mkBatt(cb);
+    n.cbatt = main.batt; n.cfill = main.fill;
+    n.cpct = mk("span", "cpct", cb);
+    n.clabel = mk("div", "clabel", info);
     for (let i = 0; i < (p.buckets || []).length; i++) {
       const box = mk("div", "bucket", card);
       const row = mk("div", "row", box);
       const b = { label: mk("span", "", row), pct: mk("span", "pct", row), fill: null, reset: null, note: null, resetAt: null };
+      const bb = mkBatt(row);
+      b.batt = bb.batt; b.bfill = bb.fill;
       const bar = mk("div", "bar", box);
       b.fill = mk("div", "fill", bar);
       b.reset = mk("div", "reset", box);
@@ -148,6 +261,7 @@ function paint(d) {
     n.upd.textContent = c ? "更新於 " + hm(c) : "";
     n.err.textContent = p.error ? String(p.error) : "";
     n.err.classList.toggle("hidden", !p.error);
+    let minRem = null, minLabel = "";
     (p.buckets || []).forEach((bk, j) => {
       const b = n.buckets[j];
       const rem = Math.max(0, Math.min(100, Math.round(Number(bk.remaining))));
@@ -157,6 +271,10 @@ function paint(d) {
       b.fill.classList.remove("lv-yellow", "lv-orange", "lv-red", "low");
       const lv = levelClass(rem);
       if (lv) b.fill.classList.add(lv);
+      setBatt({ batt: b.batt, fill: b.bfill }, rem);
+      b.pct.classList.remove("lv-yellow", "lv-orange", "lv-red");
+      if (lv) b.pct.classList.add(lv);
+      if (Number.isFinite(Number(bk.remaining)) && (minRem === null || rem < minRem)) { minRem = rem; minLabel = bk.label; }
       b.resetAt = bk.reset_at ? toDate(bk.reset_at) : null;
       b.noteText = bk.note || "";
       if (b.resetAt) {
@@ -167,6 +285,15 @@ function paint(d) {
         b.note.classList.add("hidden");
       }
     });
+    // 角色旁邊的大電池＝這家剩最少的那一項電量
+    const show = minRem === null ? 0 : minRem;
+    const mlv = setBatt({ batt: n.cbatt, fill: n.cfill }, show);
+    n.cpct.textContent = minRem === null ? "—" : show + "%";
+    n.cpct.classList.remove("lv-yellow", "lv-orange", "lv-red");
+    if (mlv) n.cpct.classList.add(mlv);
+    n.clabel.textContent = minRem === null ? "" : "最低電量：" + minLabel;
+    const mood = mlv ? "low" : "ok";
+    if (n.charMood !== mood) { drawChar(n.svg, p.name, mood); n.charMood = mood; }
   });
   const u = toDate(d.updated_at);
   $("sub").textContent = u ? "整份資料更新於 " + monthDayHM(u) : "";
