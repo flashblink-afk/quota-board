@@ -2,126 +2,131 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>AI 額度</title>
+<title>AI 算力用量</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="額度">
-<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-title" content="算力">
+<meta name="theme-color" content="#120e1f">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root { color-scheme: dark; --bg:#0f1419; --card:#1a2129; --line:#2a3440; --txt:#e6edf3; --sub:#8b98a5; --ok:#3fb68b; --bad:#f0585a; --warn:#e3b341; --orange:#f0883e; }
+:root { color-scheme: dark; --bg:#0e0a18; --card:rgba(26,22,40,.86); --line:rgba(167,139,250,.28); --txt:#f3effc; --sub:#a39bb8;
+  --pink:#ff6bb5; --cyan:#5ce1e6; --purple:#a78bfa; --ok:#5ce1e6; --track:rgba(255,255,255,.08); --glow:0 0 14px rgba(167,139,250,.22);
+  --nav:rgba(26,22,40,.92); }
+body.light { color-scheme: light; --bg:#f4f0fb; --card:rgba(255,255,255,.92); --line:rgba(124,92,214,.30); --txt:#231a3a; --sub:#6a6085;
+  --pink:#e0268f; --cyan:#0f9fb0; --purple:#7c5cd6; --ok:#0f9fb0; --track:rgba(35,26,58,.09); --glow:0 2px 12px rgba(124,92,214,.15); --nav:rgba(255,255,255,.95); }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--txt);
-  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-body { padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px); max-width: 640px; margin: 0 auto; }
-h1 { font-size: 20px; margin: 18px 0 4px; white-space: nowrap; }
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+body { background: radial-gradient(120% 60% at 50% -10%, rgba(167,139,250,.18), transparent 60%), var(--bg); min-height: 100vh;
+  padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 84px) calc(env(safe-area-inset-left) + 12px);
+  max-width: 560px; margin: 0 auto; }
 .hidden { display: none !important; }
 #lock { margin-top: 18vh; text-align: center; }
-#lock input { width: 100%; max-width: 320px; padding: 12px; font-size: 18px; border-radius: 10px; border: 1px solid var(--line);
-  background: var(--card); color: var(--txt); text-align: center; }
-button { padding: 11px 22px; font-size: 16px; border-radius: 10px; border: 0; background: #2f81f7; color: #fff; margin-top: 12px; }
-button.ghost { background: transparent; border: 1px solid var(--line); color: var(--sub); margin: 0; padding: 6px 12px; font-size: 13px; }
-#msg { color: var(--bad); min-height: 1.5em; margin-top: 10px; }
-#top { display: flex; justify-content: space-between; align-items: center; }
-#expired { background: var(--bad); color: #fff; font-weight: 700; text-align: center; padding: 10px; border-radius: 10px; margin: 10px 0; }
-#sub { color: var(--sub); font-size: 13px; }
-#failmsg { color: var(--warn); font-size: 13px; min-height: 1em; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
-.card .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.card .name { font-size: 18px; font-weight: 700; }
-.card .upd { color: var(--sub); font-size: 13px; margin-left: auto; }
-.tag { background: var(--warn); color: #000; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; }
-.err { color: var(--warn); font-size: 13px; margin-top: 4px; }
-.bucket { margin-top: 14px; }
-.bucket .row { display: flex; justify-content: space-between; font-size: 14px; }
-.bar { height: 12px; background: #2b3540; border-radius: 6px; overflow: hidden; margin: 6px 0; }
-.fill { height: 100%; background: var(--ok); border-radius: 6px; }
-/* 2026-12-15 三段顏色（家暉選）：剩不到 30% 黃、低於 20% 橘、低於 10% 紅；其他維持原本綠色 */
-.fill.lv-yellow { background: var(--warn); }
-.fill.lv-orange { background: var(--orange); }
-.fill.lv-red, .fill.low { background: var(--bad); }
-.reset { color: var(--sub); font-size: 13px; }
-.note { color: var(--warn); font-size: 12px; }
+#lock input { width: 100%; max-width: 320px; padding: 12px; font-size: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--txt); text-align: center; }
+button { font: inherit; cursor: pointer; }
+#go { padding: 11px 26px; font-size: 16px; border-radius: 999px; border: 1px solid var(--purple); background: rgba(167,139,250,.25); color: var(--txt); margin-top: 12px; box-shadow: var(--glow); }
+#msg { color: var(--pink); min-height: 1.5em; margin-top: 10px; }
+.ghost { background: transparent; border: 1px solid var(--line); color: var(--sub); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+#top { display: flex; align-items: center; gap: 6px; padding: 10px 0 4px; }
+#top h1 { font-size: 17px; margin: 0; white-space: nowrap; flex: 1 1 auto; }
+#sub { color: var(--sub); font-size: 11px; margin: 0 0 4px; min-height: 14px; }
+#failmsg { color: var(--pink); font-size: 12px; }
+#expired { background: var(--pink); color: #1a0010; font-weight: 700; text-align: center; padding: 8px; border-radius: 12px; margin: 6px 0; font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 8px 0; box-shadow: var(--glow); backdrop-filter: blur(8px); }
+.card h2 { font-size: 15px; margin: 0 0 8px; }
+.card h2 small { color: var(--sub); font-weight: 400; font-size: 11px; margin-left: 6px; }
 body.expired .card { filter: grayscale(1); opacity: .55; }
-/* 2026-12-15 角色＋電量樣式（家暉選）：每家一個原創角色（純 SVG，非現成動漫角色）＋電池圖示 */
-.chead { display: flex; align-items: center; gap: 12px; }
-.avatar { flex: 0 0 76px; width: 76px; height: 76px; }
-.avatar svg { width: 100%; height: 100%; display: block; }
-.cinfo { flex: 1 1 auto; min-width: 0; }
-.crow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cbatt { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.cbatt .batt { width: 92px; height: 26px; }
-.cbatt .cpct { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
-.clabel { color: var(--sub); font-size: 12px; margin-top: 2px; }
-.batt { position: relative; display: inline-block; border: 2px solid #8b98a5; border-radius: 6px; padding: 2px; background: #11171d; vertical-align: middle; }
-.batt::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 4px; height: 40%; background: #8b98a5; border-radius: 0 2px 2px 0; }
-.batt .bfill { display: block; height: 100%; border-radius: 3px; background: var(--ok); transition: width .3s; }
-.batt.lv-yellow { border-color: var(--warn); } .batt.lv-yellow::after { background: var(--warn); } .batt.lv-yellow .bfill { background: var(--warn); }
-.batt.lv-orange { border-color: var(--orange); } .batt.lv-orange::after { background: var(--orange); } .batt.lv-orange .bfill { background: var(--orange); }
-.batt.lv-red { border-color: var(--bad); } .batt.lv-red::after { background: var(--bad); } .batt.lv-red .bfill { background: var(--bad); }
-.pct.lv-yellow { color: var(--warn); } .pct.lv-orange { color: var(--orange); } .pct.lv-red { color: var(--bad); }
-.cpct.lv-yellow { color: var(--warn); } .cpct.lv-orange { color: var(--orange); } .cpct.lv-red { color: var(--bad); }
-.bucket .row { align-items: center; }
-.bucket .row .batt { width: 54px; height: 18px; margin-left: auto; margin-right: 14px; }
-.bucket .bar { display: none; }
-.legend { color: var(--sub); font-size: 12px; margin: 8px 0 0; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
-/* 2026-12-18 手機一屏全覽版：<=640px 預設精簡，可切回明細（選擇存 localStorage qb_mode，不含密碼） */
-#compact { display: none; }
-body.compact #cards, body.compact .legend, body.compact #logout, body.compact #failmsg:empty { display: none; }
-body.compact #compact { display: block; }
-body.compact { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
-body.compact #top { gap: 8px; margin: 6px 0 4px; }
-body.compact h1 { font-size: 16px; margin: 0; }
-body.compact #sub { font-size: 11px; flex: 1 1 auto; text-align: right; white-space: nowrap; }
-body.compact #expired { padding: 4px; margin: 4px 0; font-size: 13px; }
-body.compact button.ghost { padding: 4px 10px; font-size: 12px; }
-.c-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px 8px; margin: 6px 0; }
-.c-head { display: flex; align-items: baseline; gap: 6px; }
-.c-name { font-size: 14px; font-weight: 700; }
-.c-tag { background: var(--warn); color: #000; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 0 5px; }
-.c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 5px; }
-.c-grid.one { grid-template-columns: 1fr; }
-.c-cell { min-width: 0; }
-.c-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 11px; color: var(--sub); }
-.c-row .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.c-row .p { color: var(--txt); font-size: 15px; font-weight: 800; flex: none; }
-.c-bar { height: 6px; background: #2b3540; border-radius: 3px; overflow: hidden; margin: 2px 0 2px; }
-.c-bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
-.c-rs { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-cell.lv-yellow .c-bar i { background: var(--warn); } .c-cell.lv-yellow .p { color: var(--warn); }
-.c-cell.lv-orange .c-bar i { background: var(--orange); } .c-cell.lv-orange .p { color: var(--orange); }
-/* 已用 >= 80%（剩 <= 20%）紅線警戒 */
-.c-cell.warn80 .c-bar i { background: var(--bad); } .c-cell.warn80 .p { color: var(--bad); }
-.c-cell.warn80 .c-rs { color: var(--bad); }
-.c-card.warn80 { border-color: var(--bad); }
-body.expired .c-card { filter: grayscale(1); opacity: .55; }
-@media (max-width: 380px) { .avatar { flex-basis: 64px; width: 64px; height: 64px; } .cbatt .batt { width: 78px; } }
+/* 圓環 */
+.rings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 6px; }
+.ring { text-align: center; padding: 6px 2px 4px; border-radius: 14px; border: 1px solid transparent; }
+.ring.warn { border-color: rgba(255,107,181,.55); box-shadow: 0 0 16px rgba(255,107,181,.28); }
+.ring .nm { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.ring .gw { position: relative; width: 104px; height: 104px; margin: 0 auto; }
+.ring svg { width: 104px; height: 104px; transform: rotate(-90deg); display: block; }
+.ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ring .tr { stroke: var(--track); }
+.ring .fg { stroke: var(--cyan); filter: drop-shadow(0 0 4px var(--cyan)); transition: stroke-dashoffset .5s; }
+.ring.warn .fg { stroke: var(--pink); filter: drop-shadow(0 0 5px var(--pink)); }
+.ring .ct { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring .pc { font-size: 26px; font-weight: 800; line-height: 1; }
+.ring.warn .pc { color: var(--pink); }
+.ring .pl { font-size: 10px; color: var(--sub); margin-top: 2px; }
+.ring .rs { font-size: 11px; color: var(--sub); margin-top: 3px; }
+.ring .h5 { font-size: 11px; color: var(--purple); font-weight: 600; }
+.ring .un { font-size: 10px; color: #e3b341; }
+/* 進度條 */
+.pv { margin-top: 10px; }
+.pv .pn { font-weight: 700; font-size: 14px; }
+.brow { margin-top: 6px; }
+.brow .t { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); }
+.brow .t b { color: var(--txt); }
+.bar { height: 9px; background: var(--track); border-radius: 6px; overflow: hidden; margin-top: 3px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--cyan)); border-radius: 6px; }
+.bar.warn i { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+.rsl { font-size: 11px; color: var(--sub); }
+.empty { color: var(--sub); font-size: 13px; text-align: center; padding: 14px 6px; }
+.note { color: var(--sub); font-size: 11px; margin-top: 6px; }
+/* 工人池 */
+.hero h2 { font-size: 18px; margin: 0; }
+.hero .s { color: var(--sub); font-size: 12px; margin-top: 3px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; box-shadow: var(--glow); }
+.stat .l { font-size: 12px; color: var(--sub); }
+.stat .n { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.stat.a .n { color: var(--cyan); } .stat.b .n { color: var(--purple); } .stat.c .n { color: #5ee3a1; } .stat.d .n { color: #ffa94d; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; border: 1px solid; }
+.pill.claude { color: var(--pink); border-color: var(--pink); background: rgba(255,107,181,.10); }
+.pill.codex { color: var(--cyan); border-color: var(--cyan); background: rgba(92,225,230,.10); }
+.pill.agy { color: var(--purple); border-color: var(--purple); background: rgba(167,139,250,.12); }
+.pill.hermes { color: #ffa94d; border-color: #ffa94d; background: rgba(255,169,77,.10); }
+.pill.q { color: var(--sub); border-color: var(--line); }
+.task { border-left: 3px solid var(--cyan); }
+.task .tt { font-weight: 700; font-size: 14px; word-break: break-word; }
+.task .tm { display: flex; gap: 8px; align-items: center; margin-top: 5px; font-size: 12px; color: var(--sub); }
+.task .pg { margin-top: 6px; font-size: 12px; color: var(--txt); word-break: break-word; }
+/* 底部膠囊 */
+#nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; gap: 4px; padding: 5px;
+  background: var(--nav); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.4), var(--glow); backdrop-filter: blur(10px); z-index: 5; }
+#nav button { border: 0; background: transparent; color: var(--sub); padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#nav button.on { background: linear-gradient(90deg, rgba(255,107,181,.30), rgba(167,139,250,.35)); color: var(--txt); box-shadow: 0 0 12px rgba(255,107,181,.35); }
 </style>
 </head>
 <body>
-<section id="lock" class="hidden">
-  <h1>AI 額度</h1>
-  <p id="hint" style="color:var(--sub)">請輸入密碼</p>
-  <input id="pw" type="password" autocomplete="off" autocapitalize="off" placeholder="密碼">
-  <div><button id="go" type="button">解鎖</button></div>
+<div id="lock">
+  <h1>🔒 AI 算力用量</h1>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="輸入密碼">
+  <div><button id="go">解鎖</button></div>
   <div id="msg"></div>
-</section>
-<main id="board" class="hidden">
-  <div id="top"><h1>AI 額度</h1><div id="sub"></div><button id="mode" class="ghost" type="button">明細</button><button id="logout" class="ghost" type="button">登出／清除密碼</button></div>
-  <div id="expired" class="hidden">資料過期</div>
-  <div id="failmsg"></div>
-  <div class="legend">電量顏色：<i style="background:var(--ok)"></i>剩 30% 以上<i style="background:var(--warn)"></i>不到 30%<i style="background:var(--orange)"></i>低於 20%<i style="background:var(--bad)"></i>低於 10%</div>
-  <div id="cards"></div>
-  <div id="compact"></div>
-</main>
+</div>
+<div id="board" class="hidden">
+  <div id="top">
+    <h1>⚡ AI 算力用量</h1>
+    <button id="theme" class="ghost">切換深淺色</button>
+    <button id="logout" class="ghost">登出</button>
+  </div>
+  <div id="sub"></div><div id="failmsg"></div>
+  <div id="expired" class="hidden">資料過期：超過 2 小時沒更新</div>
+  <section id="tab1">
+    <div class="card"><h2>這一週用了多少<small>已用％・粉紅＝已用 80% 以上</small></h2><div class="rings" id="rings"></div></div>
+    <div class="card"><h2>各家細項<small>5 小時 vs 每週（已用％）</small></h2><div id="detail"></div></div>
+    <div class="card"><h2>本月／各週額度紀錄</h2><div id="hist"></div></div>
+  </section>
+  <section id="tab2" class="hidden">
+    <div class="card hero"><h2 id="wtitle">👷 工人池</h2><div class="s" id="wsub"></div></div>
+    <div class="stats" id="wstats"></div>
+    <div class="card"><div class="pills" id="wpills"></div></div>
+    <h2 style="font-size:15px;margin:12px 4px 0">⏳ 正在做</h2>
+    <div id="wtasks"></div>
+  </section>
+</div>
+<nav id="nav" class="hidden"><button id="n1" class="on">⚡ 算力用量</button><button id="n2">👷 工人池</button></nav>
 <script>
-"use strict";
 // ==BEGIN decryptQuota==
 const PBKDF2_ITER = 200000;
 async function decryptQuota(arrayBuffer, password) {
@@ -144,271 +149,165 @@ async function decryptQuota(arrayBuffer, password) {
 }
 // ==END decryptQuota==
 
-const STORE_KEY = "qb_pw";
-const STALE_MS = 2 * 3600 * 1000;      // 超過 2 小時沒更新 → 資料過期
-const REFETCH_TICKS = 300;             // 每 300 次心跳（5 分鐘）重抓
+const STORE_KEY = "qb_pw", THEME_KEY = "qb_theme";
+const STALE_MS = 2 * 3600 * 1000;
+const REFETCH_TICKS = 300;
 const $ = (id) => document.getElementById(id);
-const st = { pw: null, data: null, shape: "", nodes: [], tick: 0, busy: false };
+const st = { pw: null, data: null, busy: false, tick: 0 };
 
 // ---------- 時間（一律台北） ----------
-const fmtDay = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23",
-  month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-const fmtHM = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23",
-  hour: "2-digit", minute: "2-digit" });
-function parts(fmt, d) { const o = {}; for (const p of fmt.formatToParts(d)) o[p.type] = p.value; return o; }
+const fmtDay = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtHM = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
+function parts(f, d) { const o = {}; for (const p of f.formatToParts(d)) o[p.type] = p.value; return o; }
 function hm(d) { const p = parts(fmtHM, d); return p.hour + ":" + p.minute; }
-function monthDayHM(d) { const p = parts(fmtDay, d); return p.month + "月" + p.day + "日 " + p.hour + ":" + p.minute; }
-function toDate(s) { const d = new Date(s); return isNaN(d.getTime()) ? null : d; }
-function countdown(ms) {
-  if (ms <= 0) return "已到重置時間，等待下次更新";
-  const m = Math.floor(ms / 60000);
-  return "還有 " + Math.floor(m / 1440) + " 天 " + Math.floor((m % 1440) / 60) + " 小時 " + (m % 60) + " 分";
+function mdHM(d) { const p = parts(fmtDay, d); return p.month + "/" + p.day + " " + p.hour + ":" + p.minute; }
+function md(d) { const p = parts(fmtDay, d); return p.month + "/" + p.day; }
+function toDate(s) { const d = s ? new Date(s) : null; return d && !isNaN(d.getTime()) ? d : null; }
+function mk(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); if (text != null) e.textContent = text; return e; }
+function clampPct(n) { return Math.max(0, Math.min(100, Math.round(Number(n) || 0))); }
+function dur(s) { s = Math.max(0, s | 0); if (s < 60) return s + " 秒"; const m = Math.floor(s / 60); if (m < 60) return m + " 分"; const h = Math.floor(m / 60); return h + " 小時 " + (m % 60) + " 分"; }
+
+// ---------- 算力：資料整理 ----------
+const ORDER = [["Grok Build", "Grok"], ["Claude", "Claude"], ["Codex", "Codex"], ["Antigravity (agy)", "agy / Gemini"]];
+function findProv(d, name) { return (d.providers || []).find((p) => p.name === name); }
+function weeklyOf(p) { return (p.buckets || []).find((b) => /每週/.test(b.label) && !/Fable|Claude\/GPT/.test(b.label)) || (p.buckets || []).find((b) => /每週/.test(b.label)); }
+function fiveOf(p) { return (p.buckets || []).find((b) => /5 小時/.test(b.label) && !/Claude\/GPT/.test(b.label)); }
+const CIRC = 2 * Math.PI * 42;
+function ring(parent, title, p) {
+  const w = p && weeklyOf(p);
+  const cell = mk("div", "ring", parent);
+  mk("div", "nm", cell, title);
+  const gw = mk("div", "gw", cell);
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); gw.appendChild(svg);
+  for (const c of ["tr", "fg"]) { const e = document.createElementNS(NS, "circle"); e.setAttribute("class", c); e.setAttribute("cx", 50); e.setAttribute("cy", 50); e.setAttribute("r", 42); svg.appendChild(e); }
+  const ct = mk("div", "ct", gw);
+  if (!w || typeof w.remaining !== "number") {
+    mk("div", "pc", ct, "—"); mk("div", "pl", ct, "無資料");
+    svg.lastChild.setAttribute("stroke-dasharray", CIRC + " " + CIRC); svg.lastChild.setAttribute("stroke-dashoffset", CIRC);
+    return;
+  }
+  const used = clampPct(100 - w.remaining);
+  svg.lastChild.setAttribute("stroke-dasharray", CIRC + " " + CIRC);
+  svg.lastChild.setAttribute("stroke-dashoffset", String(CIRC * (1 - used / 100)));
+  mk("div", "pc", ct, used + "%"); mk("div", "pl", ct, "已用");
+  if (used >= 80) cell.classList.add("warn");
+  const r = toDate(w.reset_at);
+  mk("div", "rs", cell, r ? mdHM(r) + " 重置" : "重置時間未知");
+  const f = fiveOf(p);
+  mk("div", "h5", cell, f && typeof f.remaining === "number" ? "5 小時額度 " + clampPct(100 - f.remaining) + "%" : "5 小時額度 —");
+  if (w.note && /未確認/.test(w.note)) mk("div", "un", cell, "⚠ 未確認（暫當已用換算）");
+  if (p.stale) mk("div", "un", cell, "⚠ 這家沿用舊資料");
+}
+function paintRings(d) {
+  const box = $("rings"); box.textContent = "";
+  for (const [name, title] of ORDER) ring(box, title, findProv(d, name));
+}
+function paintDetail(d) {
+  const box = $("detail"); box.textContent = "";
+  for (const [name, title] of ORDER) {
+    const p = findProv(d, name); const pv = mk("div", "pv", box);
+    mk("div", "pn", pv, title + (p && p.stale ? "（舊資料）" : ""));
+    if (!p || !(p.buckets || []).length) { mk("div", "rsl", pv, "沒有資料"); continue; }
+    for (const b of p.buckets) {
+      const row = mk("div", "brow", pv); const t = mk("div", "t", row);
+      mk("span", "", t, b.label);
+      const used = typeof b.remaining === "number" ? clampPct(100 - b.remaining) : null;
+      mk("b", "", t, used == null ? "—" : "已用 " + used + "%");
+      const bar = mk("div", "bar" + (used != null && used >= 80 ? " warn" : ""), row); mk("i", "", bar).style.width = (used || 0) + "%";
+      const r = toDate(b.reset_at);
+      mk("div", "rsl", row, r ? mdHM(r) + " 重置" : (b.note || "—"));
+    }
+  }
+}
+function paintHist(d) {
+  const box = $("hist"); box.textContent = "";
+  const h = d.history; let rows = 0;
+  if (h && h.weeks) {
+    for (const [name, title] of ORDER) {
+      const labs = h.weeks[name]; if (!labs) continue;
+      const lab = Object.keys(labs).find((l) => !/Fable|Claude\/GPT/.test(l)) || Object.keys(labs)[0]; if (!lab) continue;
+      const ks = Object.keys(labs[lab]).sort(); if (!ks.length) continue;
+      const pv = mk("div", "pv", box); mk("div", "pn", pv, title + "・" + lab);
+      for (const k of ks.slice(-6)) {
+        const r = toDate(k); const used = clampPct(labs[lab][k].used); rows++;
+        const row = mk("div", "brow", pv); const t = mk("div", "t", row);
+        mk("span", "", t, "到 " + (r ? md(r) : k) + " 重置的那週"); mk("b", "", t, used + "%");
+        const bar = mk("div", "bar" + (used >= 80 ? " warn" : ""), row); mk("i", "", bar).style.width = used + "%";
+      }
+    }
+  }
+  const days = h && h.days ? Object.keys(h.days).length : 0;
+  if (!rows) mk("div", "empty", box, "尚無歷史資料");
+  mk("div", "note", box, h && h.started ? "從 " + h.started + " 開始記錄（已記 " + days + " 天），之前沒有紀錄；每週條的數字是該週最後一次查到的已用％，週尚未結束就是目前值。" : "從今日開始記錄，不補、不估歷史數字。");
 }
 
-// ---------- 畫面建立（只在第一次或資料結構改變時） ----------
-function mk(tag, cls, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
-function levelClass(rem) { return rem < 10 ? "lv-red" : rem < 20 ? "lv-orange" : rem < 30 ? "lv-yellow" : ""; }
-// ---------- 原創角色（純 SVG，非現成動漫角色） ----------
-const SVGNS = "http://www.w3.org/2000/svg";
-function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-function face(g, cx, cy, mood) {
-  svgEl("circle", { cx: cx - 7, cy: cy, r: 2.6, fill: "#1b1f24" }, g);
-  svgEl("circle", { cx: cx + 7, cy: cy, r: 2.6, fill: "#1b1f24" }, g);
-  svgEl("circle", { cx: cx - 6.2, cy: cy - 0.9, r: 0.9, fill: "#fff" }, g);
-  svgEl("circle", { cx: cx + 7.8, cy: cy - 0.9, r: 0.9, fill: "#fff" }, g);
-  const d = mood === "low" ? "M" + (cx - 5) + " " + (cy + 9) + " Q" + cx + " " + (cy + 5) + " " + (cx + 5) + " " + (cy + 9)
-    : "M" + (cx - 5) + " " + (cy + 6) + " Q" + cx + " " + (cy + 11) + " " + (cx + 5) + " " + (cy + 6);
-  svgEl("path", { d: d, stroke: "#1b1f24", "stroke-width": 1.8, fill: "none", "stroke-linecap": "round" }, g);
-  svgEl("circle", { cx: cx - 12, cy: cy + 4, r: 2.4, fill: "#ff8a80", opacity: .55 }, g);
-  svgEl("circle", { cx: cx + 12, cy: cy + 4, r: 2.4, fill: "#ff8a80", opacity: .55 }, g);
+// ---------- 工人池 ----------
+const MNAME = { claude: "Claude", codex: "Codex", agy: "agy", hermes: "Hermes" };
+function paintWorkers(d) {
+  const w = d.workers;
+  const title = $("wtitle"), sub = $("wsub"), stats = $("wstats"), pills = $("wpills"), tasks = $("wtasks");
+  stats.textContent = ""; pills.textContent = ""; tasks.textContent = "";
+  if (!w) { title.textContent = "👷 工人池"; sub.textContent = "這份資料還沒有工人池欄位（等下一次收集）"; mk("div", "empty", tasks, "尚無資料"); return; }
+  const total = (w.running || 0) + (w.queued || 0);
+  title.textContent = "👷 工人池・" + total + " 個任務";
+  const wt = toDate(w.checked_at);
+  sub.textContent = "正在做 " + (w.running || 0) + " 件・排隊 " + (w.queued || 0) + " 件・更新 " + (wt ? hm(wt) : "—");
+  for (const [cls, l, n] of [["a", "⏳ 正在做", w.running], ["b", "🕒 排隊／等前一件", w.queued], ["c", "✅ 今天完成", w.done_today], ["d", "🟠 今天沒做完", w.failed_today]]) {
+    const s = mk("div", "stat " + cls, stats); mk("div", "l", s, l); mk("div", "n", s, String(n || 0));
+  }
+  for (const m of ["claude", "codex", "agy", "hermes"]) mk("span", "pill " + m, pills, "🤖 " + MNAME[m] + " 工人 " + ((w.counts || {})[m] || 0));
+  mk("span", "pill q", pills, "🕒 排隊 " + (w.queued || 0));
+  if (!(w.tasks || []).length) { mk("div", "empty card", tasks, "目前沒有正在做的任務 ☕"); }
+  for (const t of w.tasks || []) {
+    const c = mk("div", "card task", tasks);
+    mk("div", "tt", c, "#" + t.no + " " + t.title);
+    const tm = mk("div", "tm", c); mk("span", "pill " + t.model, tm, MNAME[t.model] || t.model); mk("span", "", tm, "⏱ " + dur(t.secs));
+    mk("div", "pg", c, "📍 跑到這裡：" + t.progress);
+  }
+  if ((w.queue_items || []).length) {
+    mk("h2", "", tasks, "🕒 排隊中").style.cssText = "font-size:15px;margin:12px 4px 0";
+    for (const q of w.queue_items) { const c = mk("div", "card", tasks); mk("div", "tt", c, q.title); }
+  }
+  const sr = w.sources || {};
+  if (sr.kanban === false) mk("div", "note", tasks, "Hermes 佇列檔讀不到，排隊數可能偏少。");
 }
-const CHARACTERS = {
-  claude: function (svg, mood) {  // 陶土色小書靈：圓滾滾、頭頂捲毛、抱著書
-    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
-    svgEl("path", { d: "M40 13 Q44 4 51 8", stroke: "#d97757", "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, svg);
-    svgEl("circle", { cx: 40, cy: 40, r: 26, fill: "#d97757" }, svg);
-    face(svg, 40, 37, mood);
-    svgEl("rect", { x: 27, y: 52, width: 26, height: 11, rx: 2, fill: "#fff4e6" }, svg);
-    svgEl("path", { d: "M40 52 V63", stroke: "#d97757", "stroke-width": 1.5 }, svg);
-  },
-  agy: function (svg, mood) {  // 藍色小星星，戴小耳機
-    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
-    svgEl("path", { d: "M40 8 L48.5 28.5 L70.5 30 L53.5 44 L59 65.5 L40 53.5 L21 65.5 L26.5 44 L9.5 30 L31.5 28.5 Z",
-      fill: "#4c8dff", stroke: "#4c8dff", "stroke-width": 6, "stroke-linejoin": "round" }, svg);
-    svgEl("path", { d: "M22 30 Q40 12 58 30", stroke: "#c9d6ff", "stroke-width": 3, fill: "none" }, svg);
-    svgEl("rect", { x: 18, y: 28, width: 6, height: 10, rx: 2, fill: "#c9d6ff" }, svg);
-    svgEl("rect", { x: 56, y: 28, width: 6, height: 10, rx: 2, fill: "#c9d6ff" }, svg);
-    face(svg, 40, 38, mood);
-  },
-  codex: function (svg, mood) {  // 綠色小方塊機器人，頭頂天線
-    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
-    svgEl("path", { d: "M40 16 V8", stroke: "#7ee0b8", "stroke-width": 3, "stroke-linecap": "round" }, svg);
-    svgEl("circle", { cx: 40, cy: 6, r: 3.5, fill: "#7ee0b8" }, svg);
-    svgEl("rect", { x: 14, y: 16, width: 52, height: 50, rx: 14, fill: "#2fbf8f" }, svg);
-    svgEl("rect", { x: 20, y: 24, width: 40, height: 30, rx: 9, fill: "#d9fff1" }, svg);
-    face(svg, 40, 37, mood);
-    svgEl("rect", { x: 8, y: 34, width: 6, height: 14, rx: 3, fill: "#239a72" }, svg);
-    svgEl("rect", { x: 66, y: 34, width: 6, height: 14, rx: 3, fill: "#239a72" }, svg);
-  },
-  grok: function (svg, mood) {  // 紫色小雲朵，閃電小徽章
-    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
-    svgEl("circle", { cx: 26, cy: 40, r: 14, fill: "#9b7bff" }, svg);
-    svgEl("circle", { cx: 54, cy: 40, r: 14, fill: "#9b7bff" }, svg);
-    svgEl("circle", { cx: 40, cy: 30, r: 17, fill: "#9b7bff" }, svg);
-    svgEl("rect", { x: 14, y: 38, width: 52, height: 24, rx: 12, fill: "#9b7bff" }, svg);
-    face(svg, 40, 40, mood);
-    svgEl("path", { d: "M61 7 L54 18 H59 L55 28 L65 15 H60 Z", fill: "#ffe066" }, svg);
-  },
-  other: function (svg, mood) {  // 灰色小水滴：備用
-    svgEl("ellipse", { cx: 40, cy: 71, rx: 24, ry: 4, fill: "#000", opacity: .25 }, svg);
-    svgEl("path", { d: "M40 8 C52 26 64 36 64 48 A24 24 0 1 1 16 48 C16 36 28 26 40 8 Z", fill: "#8b98a5" }, svg);
-    face(svg, 40, 46, mood);
-  },
-};
-function charKey(name) {
-  const n = String(name || "").toLowerCase();
-  if (n.includes("claude")) return "claude";
-  if (n.includes("antigravity") || n.includes("agy")) return "agy";
-  if (n.includes("codex")) return "codex";
-  if (n.includes("grok")) return "grok";
-  return "other";
-}
-function drawChar(svg, name, mood) {
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-  CHARACTERS[charKey(name)](svg, mood);
-}
-function mkBatt(parent) { const b = mk("span", "batt", parent); const f = mk("span", "bfill", b); return { batt: b, fill: f }; }
-function setBatt(o, rem) {
-  o.fill.style.width = rem + "%";
-  o.batt.classList.remove("lv-yellow", "lv-orange", "lv-red");
-  const lv = levelClass(rem);
-  if (lv) o.batt.classList.add(lv);
-  return lv;
-}
-function shapeOf(d) { return d.providers.map((p) => p.name + ":" + (p.buckets || []).length).join("|"); }
-function build(d) {
-  const root = $("cards");
-  root.textContent = "";
-  st.nodes = d.providers.map((p) => {
-    const card = mk("div", "card", root);
-    const ch = mk("div", "chead", card);
-    const av = mk("div", "avatar", ch);
-    const svg = svgEl("svg", { viewBox: "0 0 80 76", role: "img", "aria-label": p.name + " 的角色" }, av);
-    const info = mk("div", "cinfo", ch);
-    const head = mk("div", "crow", info);
-    const n = { card, svg, charMood: null, name: mk("span", "name", head), tag: mk("span", "tag", head), upd: mk("span", "upd", head),
-      err: mk("div", "err", card), buckets: [] };
-    const cb = mk("div", "cbatt", info);
-    const main = mkBatt(cb);
-    n.cbatt = main.batt; n.cfill = main.fill;
-    n.cpct = mk("span", "cpct", cb);
-    n.clabel = mk("div", "clabel", info);
-    for (let i = 0; i < (p.buckets || []).length; i++) {
-      const box = mk("div", "bucket", card);
-      const row = mk("div", "row", box);
-      const b = { label: mk("span", "", row), pct: mk("span", "pct", row), fill: null, reset: null, note: null, resetAt: null };
-      const bb = mkBatt(row);
-      b.batt = bb.batt; b.bfill = bb.fill;
-      const bar = mk("div", "bar", box);
-      b.fill = mk("div", "fill", bar);
-      b.reset = mk("div", "reset", box);
-      b.note = mk("div", "note", box);
-      n.buckets.push(b);
-    }
-    return n;
-  });
-  st.shape = shapeOf(d);
-}
+
 function paint(d) {
-  if (st.shape !== shapeOf(d)) build(d);
-  d.providers.forEach((p, i) => {
-    const n = st.nodes[i];
-    n.name.textContent = p.name;
-    const stale = p.ok === false || p.stale === true;
-    n.tag.textContent = stale ? "舊資料" : "";
-    n.tag.classList.toggle("hidden", !stale);
-    const c = toDate(p.checked_at);
-    n.upd.textContent = c ? "更新於 " + hm(c) : "";
-    n.err.textContent = p.error ? String(p.error) : "";
-    n.err.classList.toggle("hidden", !p.error);
-    let minRem = null, minLabel = "";
-    (p.buckets || []).forEach((bk, j) => {
-      const b = n.buckets[j];
-      const rem = Math.max(0, Math.min(100, Math.round(Number(bk.remaining))));
-      b.label.textContent = bk.label;
-      b.pct.textContent = "剩餘 " + rem + "%";
-      b.fill.style.width = rem + "%";
-      b.fill.classList.remove("lv-yellow", "lv-orange", "lv-red", "low");
-      const lv = levelClass(rem);
-      if (lv) b.fill.classList.add(lv);
-      setBatt({ batt: b.batt, fill: b.bfill }, rem);
-      b.pct.classList.remove("lv-yellow", "lv-orange", "lv-red");
-      if (lv) b.pct.classList.add(lv);
-      if (Number.isFinite(Number(bk.remaining)) && (minRem === null || rem < minRem)) { minRem = rem; minLabel = bk.label; }
-      b.resetAt = bk.reset_at ? toDate(bk.reset_at) : null;
-      b.noteText = bk.note || "";
-      if (b.resetAt) {
-        b.note.textContent = b.noteText;
-        b.note.classList.toggle("hidden", !b.noteText);
-      } else {
-        b.note.textContent = "";
-        b.note.classList.add("hidden");
-      }
-    });
-    // 角色旁邊的大電池＝這家剩最少的那一項電量
-    const show = minRem === null ? 0 : minRem;
-    const mlv = setBatt({ batt: n.cbatt, fill: n.cfill }, show);
-    n.cpct.textContent = minRem === null ? "—" : show + "%";
-    n.cpct.classList.remove("lv-yellow", "lv-orange", "lv-red");
-    if (mlv) n.cpct.classList.add(mlv);
-    n.clabel.textContent = minRem === null ? "" : "最低電量：" + minLabel;
-    const mood = mlv ? "low" : "ok";
-    if (n.charMood !== mood) { drawChar(n.svg, p.name, mood); n.charMood = mood; }
-  });
-  paintCompact(d);
   const u = toDate(d.updated_at);
-  $("sub").textContent = u ? (isCompact() ? "更新 " : "整份資料更新於 ") + monthDayHM(u) : "";
+  $("sub").textContent = "更新 " + (u ? mdHM(u) : "—") + "（台北）";
+  paintRings(d); paintDetail(d); paintHist(d); paintWorkers(d);
   updateTick();
 }
-// ---------- 手機一屏全覽版 ----------
-const MODE_KEY = "qb_mode";
-function isCompact() { return document.body.classList.contains("compact"); }
-function defaultMode() {
-  let m = null; try { m = localStorage.getItem(MODE_KEY); } catch (e) { /* 忽略 */ }
-  if (m === "compact" || m === "full") return m;
-  return window.matchMedia("(max-width: 640px)").matches ? "compact" : "full";
-}
-function applyMode(m) {
-  document.body.classList.toggle("compact", m === "compact");
-  $("mode").textContent = m === "compact" ? "明細" : "精簡";
-  if (st.data) paint(st.data);
-}
-function paintCompact(d) {
-  const root = $("compact");
-  root.textContent = "";
-  d.providers.forEach((p) => {
-    const card = mk("div", "c-card", root);
-    const head = mk("div", "c-head", card);
-    mk("span", "c-name", head).textContent = p.name;
-    if (p.ok === false || p.stale === true) mk("span", "c-tag", head).textContent = "舊資料";
-    const bks = p.buckets || [];
-    const grid = mk("div", "c-grid" + (bks.length === 1 ? " one" : ""), card);
-    let anyWarn = false;
-    bks.forEach((bk) => {
-      const rem = Math.max(0, Math.min(100, Math.round(Number(bk.remaining))));
-      const cell = mk("div", "c-cell", grid);
-      const lv = levelClass(rem);
-      if (lv && lv !== "lv-red") cell.classList.add(lv);
-      if (100 - rem >= 80) { cell.classList.add("warn80"); anyWarn = true; }
-      const row = mk("div", "c-row", cell);
-      mk("span", "l", row).textContent = bk.label;
-      mk("span", "p", row).textContent = rem + "%";
-      const bar = mk("div", "c-bar", cell);
-      mk("i", "", bar).style.width = rem + "%";
-      const r = bk.reset_at ? toDate(bk.reset_at) : null;
-      mk("div", "c-rs", cell).textContent = r ? "重置 " + monthDayHM(r) : (bk.note ? "未開始計算" : "—");
-    });
-    if (anyWarn) card.classList.add("warn80");
-  });
-}
 function updateTick() {
-  const d = st.data;
-  if (!d) return;
-  const now = Date.now();
+  const d = st.data; if (!d) return;
   const u = toDate(d.updated_at);
-  const expired = !u || now - u.getTime() > STALE_MS;
+  const expired = !u || Date.now() - u.getTime() > STALE_MS;
   $("expired").classList.toggle("hidden", !expired);
   document.body.classList.toggle("expired", expired);
-  d.providers.forEach((p, i) => {
-    (p.buckets || []).forEach((bk, j) => {
-      const b = st.nodes[i] && st.nodes[i].buckets[j];
-      if (!b) return;
-      b.reset.textContent = b.resetAt
-        ? monthDayHM(b.resetAt) + " 重置．" + countdown(b.resetAt.getTime() - now)
-        : (b.noteText || "");
-    });
-  });
 }
+
+// ---------- 分頁／主題 ----------
+function showTab(n) {
+  $("tab1").classList.toggle("hidden", n !== 1); $("tab2").classList.toggle("hidden", n !== 2);
+  $("n1").classList.toggle("on", n === 1); $("n2").classList.toggle("on", n === 2);
+  window.scrollTo(0, 0);
+}
+function applyTheme(t) {
+  document.body.classList.toggle("light", t === "light");
+  document.documentElement.style.colorScheme = t === "light" ? "light" : "dark";
+}
+function themeGet() { try { return localStorage.getItem(THEME_KEY) || "dark"; } catch (e) { return "dark"; } }
 
 // ---------- 畫面切換 ----------
-function showLock(msg) {
-  $("board").classList.add("hidden");
-  $("lock").classList.remove("hidden");
-  $("pw").value = "";
-  $("msg").textContent = msg || "";
-}
-function showBoard() {
-  $("lock").classList.add("hidden");
-  $("board").classList.remove("hidden");
-}
+function showLock(msg) { $("board").classList.add("hidden"); $("nav").classList.add("hidden"); $("lock").classList.remove("hidden"); $("pw").value = ""; $("msg").textContent = msg || ""; }
+function showBoard() { $("lock").classList.add("hidden"); $("board").classList.remove("hidden"); $("nav").classList.remove("hidden"); }
 function storeGet() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
-function storeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* 讀寫不到就算了，下次再問 */ } }
+function storeSet(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* 忽略 */ } }
 function storeDel() { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 忽略 */ } }
 
-// ---------- 抓取與解密 ----------
 async function fetchEnc() {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 5000);
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 5000);
   try {
     const r = await fetch("quota.enc?t=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
     if (!r.ok) throw new Error("http " + r.status);
@@ -416,66 +315,40 @@ async function fetchEnc() {
   } finally { clearTimeout(timer); }
 }
 async function load(typedPw) {
-  if (st.busy) return;
-  st.busy = true;
+  if (st.busy) return; st.busy = true;
   const pw = typedPw != null ? typedPw : st.pw;
   try {
     let buf;
-    try {
-      buf = await fetchEnc();
-    } catch (e) {
-      // 抓不到：有舊畫面就保留，沒有就留在密碼畫面並提示；不當機
-      if (st.data) $("failmsg").textContent = "這次更新失敗，顯示上次資料";
-      else showLock("讀取失敗，請稍後再試");   // 還沒有任何資料可顯示
-      return;
-    }
+    try { buf = await fetchEnc(); }
+    catch (e) { if (st.data) $("failmsg").textContent = "這次更新失敗，顯示上次資料"; else showLock("讀取失敗，請稍後再試"); return; }
     let data;
-    try {
-      data = await decryptQuota(buf, pw);
-    } catch (e) {
-      // 任何解密／格式失敗：只顯示「密碼不對」，不顯示任何數字
-      st.pw = null; st.data = null; st.shape = ""; st.nodes = [];
-      $("cards").textContent = "";
-      storeDel();
-      showLock("密碼不對");
-      return;
-    }
-    st.pw = pw;
-    storeSet(pw);
-    st.data = data;
-    $("failmsg").textContent = "";
+    try { data = await decryptQuota(buf, pw); }
+    catch (e) { st.pw = null; st.data = null; storeDel(); showLock("密碼不對"); return; }
+    st.pw = pw; storeSet(pw); st.data = data; $("failmsg").textContent = "";
     showBoard();
-    paint(data);
+    try { paint(data); } catch (e) { $("failmsg").textContent = "畫面更新出錯：" + (e && e.message); }
   } finally { st.busy = false; }
 }
 function logout() {
-  storeDel();
-  st.pw = null; st.data = null; st.shape = ""; st.nodes = [];
-  $("cards").textContent = "";
-  $("sub").textContent = "";
-  $("failmsg").textContent = "";
-  $("expired").classList.add("hidden");
-  document.body.classList.remove("expired");
-  showLock("");
+  storeDel(); st.pw = null; st.data = null;
+  for (const id of ["rings", "detail", "hist", "wstats", "wpills", "wtasks"]) $(id).textContent = "";
+  $("sub").textContent = ""; $("failmsg").textContent = ""; $("expired").classList.add("hidden");
+  document.body.classList.remove("expired"); showLock("");
 }
 
-// ---------- 啟動 ----------
 $("go").addEventListener("click", () => { const v = $("pw").value; $("pw").value = ""; if (v) load(v); });
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").click(); });
 $("logout").addEventListener("click", logout);
-$("mode").addEventListener("click", () => {
-  const m = isCompact() ? "full" : "compact";
-  try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 忽略 */ }
-  applyMode(m);
+$("n1").addEventListener("click", () => showTab(1));
+$("n2").addEventListener("click", () => showTab(2));
+$("theme").addEventListener("click", () => {
+  const t = document.body.classList.contains("light") ? "dark" : "light";
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 忽略 */ }
+  applyTheme(t);
 });
-applyMode(defaultMode());
+applyTheme(themeGet());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.pw) load(); });
-// 全頁唯一一個計時器：每秒更新倒數與過期判斷，每 5 分鐘重抓一次
-setInterval(() => {
-  st.tick++;
-  updateTick();
-  if (st.pw && st.tick % REFETCH_TICKS === 0) load();
-}, 1000);
+setInterval(() => { st.tick++; updateTick(); if (st.pw && st.tick % REFETCH_TICKS === 0) load(); }, 1000);
 const saved = storeGet();
 if (saved) { st.pw = saved; load(); } else { showLock(""); }
 </script>
