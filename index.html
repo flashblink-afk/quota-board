@@ -71,6 +71,36 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
 .bucket .bar { display: none; }
 .legend { color: var(--sub); font-size: 12px; margin: 8px 0 0; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+/* 2026-12-18 手機一屏全覽版：<=640px 預設精簡，可切回明細（選擇存 localStorage qb_mode，不含密碼） */
+#compact { display: none; }
+body.compact #cards, body.compact .legend, body.compact #logout, body.compact #failmsg:empty { display: none; }
+body.compact #compact { display: block; }
+body.compact { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+body.compact #top { gap: 8px; margin: 6px 0 4px; }
+body.compact h1 { font-size: 16px; margin: 0; }
+body.compact #sub { font-size: 11px; flex: 1 1 auto; text-align: right; white-space: nowrap; }
+body.compact #expired { padding: 4px; margin: 4px 0; font-size: 13px; }
+body.compact button.ghost { padding: 4px 10px; font-size: 12px; }
+.c-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px 8px; margin: 6px 0; }
+.c-head { display: flex; align-items: baseline; gap: 6px; }
+.c-name { font-size: 14px; font-weight: 700; }
+.c-tag { background: var(--warn); color: #000; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 0 5px; }
+.c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 5px; }
+.c-grid.one { grid-template-columns: 1fr; }
+.c-cell { min-width: 0; }
+.c-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 11px; color: var(--sub); }
+.c-row .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-row .p { color: var(--txt); font-size: 15px; font-weight: 800; flex: none; }
+.c-bar { height: 6px; background: #2b3540; border-radius: 3px; overflow: hidden; margin: 2px 0 2px; }
+.c-bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.c-rs { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-cell.lv-yellow .c-bar i { background: var(--warn); } .c-cell.lv-yellow .p { color: var(--warn); }
+.c-cell.lv-orange .c-bar i { background: var(--orange); } .c-cell.lv-orange .p { color: var(--orange); }
+/* 已用 >= 80%（剩 <= 20%）紅線警戒 */
+.c-cell.warn80 .c-bar i { background: var(--bad); } .c-cell.warn80 .p { color: var(--bad); }
+.c-cell.warn80 .c-rs { color: var(--bad); }
+.c-card.warn80 { border-color: var(--bad); }
+body.expired .c-card { filter: grayscale(1); opacity: .55; }
 @media (max-width: 380px) { .avatar { flex-basis: 64px; width: 64px; height: 64px; } .cbatt .batt { width: 78px; } }
 </style>
 </head>
@@ -83,12 +113,12 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
   <div id="msg"></div>
 </section>
 <main id="board" class="hidden">
-  <div id="top"><h1>AI 額度</h1><button id="logout" class="ghost" type="button">登出／清除密碼</button></div>
+  <div id="top"><h1>AI 額度</h1><div id="sub"></div><button id="mode" class="ghost" type="button">明細</button><button id="logout" class="ghost" type="button">登出／清除密碼</button></div>
   <div id="expired" class="hidden">資料過期</div>
-  <div id="sub"></div>
   <div id="failmsg"></div>
   <div class="legend">電量顏色：<i style="background:var(--ok)"></i>剩 30% 以上<i style="background:var(--warn)"></i>不到 30%<i style="background:var(--orange)"></i>低於 20%<i style="background:var(--bad)"></i>低於 10%</div>
   <div id="cards"></div>
+  <div id="compact"></div>
 </main>
 <script>
 "use strict";
@@ -295,9 +325,51 @@ function paint(d) {
     const mood = mlv ? "low" : "ok";
     if (n.charMood !== mood) { drawChar(n.svg, p.name, mood); n.charMood = mood; }
   });
+  paintCompact(d);
   const u = toDate(d.updated_at);
-  $("sub").textContent = u ? "整份資料更新於 " + monthDayHM(u) : "";
+  $("sub").textContent = u ? (isCompact() ? "更新 " : "整份資料更新於 ") + monthDayHM(u) : "";
   updateTick();
+}
+// ---------- 手機一屏全覽版 ----------
+const MODE_KEY = "qb_mode";
+function isCompact() { return document.body.classList.contains("compact"); }
+function defaultMode() {
+  let m = null; try { m = localStorage.getItem(MODE_KEY); } catch (e) { /* 忽略 */ }
+  if (m === "compact" || m === "full") return m;
+  return window.matchMedia("(max-width: 640px)").matches ? "compact" : "full";
+}
+function applyMode(m) {
+  document.body.classList.toggle("compact", m === "compact");
+  $("mode").textContent = m === "compact" ? "明細" : "精簡";
+  if (st.data) paint(st.data);
+}
+function paintCompact(d) {
+  const root = $("compact");
+  root.textContent = "";
+  d.providers.forEach((p) => {
+    const card = mk("div", "c-card", root);
+    const head = mk("div", "c-head", card);
+    mk("span", "c-name", head).textContent = p.name;
+    if (p.ok === false || p.stale === true) mk("span", "c-tag", head).textContent = "舊資料";
+    const bks = p.buckets || [];
+    const grid = mk("div", "c-grid" + (bks.length === 1 ? " one" : ""), card);
+    let anyWarn = false;
+    bks.forEach((bk) => {
+      const rem = Math.max(0, Math.min(100, Math.round(Number(bk.remaining))));
+      const cell = mk("div", "c-cell", grid);
+      const lv = levelClass(rem);
+      if (lv && lv !== "lv-red") cell.classList.add(lv);
+      if (100 - rem >= 80) { cell.classList.add("warn80"); anyWarn = true; }
+      const row = mk("div", "c-row", cell);
+      mk("span", "l", row).textContent = bk.label;
+      mk("span", "p", row).textContent = rem + "%";
+      const bar = mk("div", "c-bar", cell);
+      mk("i", "", bar).style.width = rem + "%";
+      const r = bk.reset_at ? toDate(bk.reset_at) : null;
+      mk("div", "c-rs", cell).textContent = r ? "重置 " + monthDayHM(r) : (bk.note ? "未開始計算" : "—");
+    });
+    if (anyWarn) card.classList.add("warn80");
+  });
 }
 function updateTick() {
   const d = st.data;
@@ -391,6 +463,12 @@ function logout() {
 $("go").addEventListener("click", () => { const v = $("pw").value; $("pw").value = ""; if (v) load(v); });
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").click(); });
 $("logout").addEventListener("click", logout);
+$("mode").addEventListener("click", () => {
+  const m = isCompact() ? "full" : "compact";
+  try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 忽略 */ }
+  applyMode(m);
+});
+applyMode(defaultMode());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.pw) load(); });
 // 全頁唯一一個計時器：每秒更新倒數與過期判斷，每 5 分鐘重抓一次
 setInterval(() => {
