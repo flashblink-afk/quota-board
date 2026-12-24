@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="glass">
 <head>
 <meta charset="utf-8">
 <title>AI 算力用量</title>
@@ -16,9 +16,9 @@
 <style>
 :root { color-scheme: dark; --bg:#0e0a18; --card:rgba(26,22,40,.86); --line:rgba(167,139,250,.28); --txt:#f3effc; --sub:#a39bb8;
   --pink:#ff6bb5; --cyan:#5ce1e6; --purple:#a78bfa; --ok:#5ce1e6; --track:rgba(255,255,255,.08); --glow:0 0 14px rgba(167,139,250,.22);
-  --nav:rgba(26,22,40,.92); }
+  --nav:rgba(26,22,40,.92); --warm:#e3b341; }
 body.light { color-scheme: light; --bg:#f4f0fb; --card:rgba(255,255,255,.92); --line:rgba(124,92,214,.30); --txt:#231a3a; --sub:#6a6085;
-  --pink:#e0268f; --cyan:#0f9fb0; --purple:#7c5cd6; --ok:#0f9fb0; --track:rgba(35,26,58,.09); --glow:0 2px 12px rgba(124,92,214,.15); --nav:rgba(255,255,255,.95); }
+  --pink:#e0268f; --cyan:#0f9fb0; --purple:#7c5cd6; --ok:#0f9fb0; --track:rgba(35,26,58,.09); --glow:0 2px 12px rgba(124,92,214,.15); --nav:rgba(255,255,255,.95); --warm:#8a5d00; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--txt);
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
@@ -36,11 +36,10 @@ button { font: inherit; cursor: pointer; }
 #top h1 { font-size: 17px; margin: 0; white-space: nowrap; flex: 1 1 auto; }
 #sub { color: var(--sub); font-size: 11px; margin: 0 0 4px; min-height: 14px; }
 #failmsg { color: var(--pink); font-size: 12px; }
-#expired { background: var(--pink); color: #1a0010; font-weight: 700; text-align: center; padding: 8px; border-radius: 12px; margin: 6px 0; font-size: 13px; }
+#expired { background: rgba(227,179,65,.14); color: var(--warm); border: 1px solid rgba(227,179,65,.45); font-weight: 700; text-align: center; padding: 8px; border-radius: 12px; margin: 6px 0; font-size: 13px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 8px 0; box-shadow: var(--glow); backdrop-filter: blur(8px); }
 .card h2 { font-size: 15px; margin: 0 0 8px; }
 .card h2 small { color: var(--sub); font-weight: 400; font-size: 11px; margin-left: 6px; }
-body.expired .card { filter: grayscale(1); opacity: .55; }
 /* 圓環 */
 .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 6px; }
 .ring { text-align: center; padding: 6px 2px 4px; border-radius: 14px; border: 1px solid transparent; }
@@ -58,7 +57,20 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
 .ring .pl { font-size: 10px; color: var(--sub); margin-top: 2px; }
 .ring .rs { font-size: 11px; color: var(--sub); margin-top: 3px; }
 .ring .h5 { font-size: 11px; color: var(--purple); font-weight: 600; }
-.ring .un { font-size: 10px; color: #e3b341; }
+.ring .un { font-size: 10px; color: var(--warm); }
+.ring .x { font-size: 11px; color: var(--sub); margin-top: 2px; }
+.ring .x b { color: var(--txt); }
+.ring .x.hot b { color: var(--pink); }
+.ring .x .t { white-space: nowrap; }
+.ring .off { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--sub); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+body.expired .ring .off { color: #1a1200; background: #e3b341; border-color: transparent; font-weight: 700; }
+.ring circle.tr2, .ring circle.fg2 { stroke-width: 6; }
+.ring .fg2 { stroke: var(--purple); filter: drop-shadow(0 0 3px var(--purple)); transition: stroke-dashoffset .5s; }
+.ring .fg2.hot { stroke: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+.ring.two .pc { font-size: 22px; }
+.cardhead { display: flex; align-items: flex-start; gap: 6px; }
+.cardhead h2 { flex: 1 1 auto; }
+.cardhead .ghost { flex: none; white-space: nowrap; }
 /* 進度條 */
 .pv { margin-top: 10px; }
 .pv .pn { font-weight: 700; font-size: 14px; }
@@ -95,25 +107,101 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
   background: var(--nav); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.4), var(--glow); backdrop-filter: blur(10px); z-index: 5; }
 #nav button { border: 0; background: transparent; color: var(--sub); padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 #nav button.on { background: linear-gradient(90deg, rgba(255,107,181,.30), rgba(167,139,250,.35)); color: var(--txt); box-shadow: 0 0 12px rgba(255,107,181,.35); }
+.ring.anyhot { border-color: rgba(255,107,181,.55); box-shadow: 0 0 16px rgba(255,107,181,.28); }
+/* ===== 玻璃鏡面風格：html 有 class="glass" 時生效；拿掉這個 class 就是原本的霓虹風格 ===== */
+html.glass { background: #05070d; }
+html.glass:has(body.light) { background: #e8edf9; }
+html.glass body { --txt:#f5f8ff; --sub:rgba(232,240,255,.66); --line:rgba(255,255,255,.16); --track:rgba(255,255,255,.10); --pink:#ff74b8; --cyan:#86e6f8; --purple:#b0a4ff; --warm:#ffd27a; --glow:none; background: transparent; }
+html.glass body.light { --txt:#131a2c; --sub:rgba(19,26,44,.64); --line:rgba(19,26,44,.12); --track:rgba(19,26,44,.10); --pink:#d81b7a; --cyan:#0f8fb5; --purple:#6a55d8; --warm:#8a5d00; }
+/* 背景：深藍底上幾道斜向的光，讓玻璃有東西可以透、可以反光 */
+html.glass body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
+  linear-gradient(118deg, transparent 0 30%, rgba(150,190,255,.20) 38%, rgba(255,255,255,.12) 41%, transparent 47%),
+  linear-gradient(118deg, transparent 0 58%, rgba(70,120,255,.26) 68%, transparent 80%),
+  radial-gradient(70% 45% at 88% 4%, rgba(60,115,255,.44), transparent 70%),
+  radial-gradient(60% 40% at 6% 34%, rgba(125,80,255,.22), transparent 70%),
+  radial-gradient(90% 55% at 50% 112%, rgba(24,70,190,.46), transparent 70%), #05070d; }
+html.glass body.light::before { background:
+  linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.80) 39%, transparent 47%),
+  radial-gradient(70% 45% at 88% 4%, rgba(120,170,255,.55), transparent 70%),
+  radial-gradient(60% 40% at 6% 34%, rgba(190,160,255,.45), transparent 70%),
+  radial-gradient(90% 55% at 50% 112%, rgba(140,200,255,.60), transparent 70%), #e8edf9; }
+/* 玻璃面板：半透明、後面模糊、左上角一道反光、上緣一條亮邊 */
+html.glass .card, html.glass .stat { background: linear-gradient(115deg, rgba(255,255,255,.17), rgba(255,255,255,.04) 30%, transparent 48%), linear-gradient(180deg, rgba(16,20,38,.40), rgba(8,10,22,.56));
+  border: 1px solid rgba(255,255,255,.14); border-top-color: rgba(255,255,255,.36); border-left-color: rgba(255,255,255,.22); border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(0,0,12,.45), inset 0 1px 0 rgba(255,255,255,.20); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); }
+html.glass body.light .card, html.glass body.light .stat { background: linear-gradient(115deg, rgba(255,255,255,.85), rgba(255,255,255,.35) 30%, rgba(255,255,255,.25) 48%), rgba(255,255,255,.38); border-color: rgba(255,255,255,.9); box-shadow: 0 14px 34px rgba(60,80,140,.18), inset 0 1px 0 rgba(255,255,255,.9); }
+html.glass .emo { display: none; }
+html.glass .ring { border-radius: 18px; }
+html.glass .ring .gw { isolation: isolate; }
+html.glass .ring .gw::before { content:""; position:absolute; inset:15px; z-index:-1; border-radius:50%; background: radial-gradient(120% 120% at 28% 18%, rgba(255,255,255,.20), rgba(255,255,255,.03) 55%, transparent 72%); border: 1px solid rgba(255,255,255,.10); }
+html.glass body.light .ring .gw::before { background: radial-gradient(120% 120% at 28% 18%, rgba(255,255,255,.95), rgba(255,255,255,.35) 60%, rgba(255,255,255,.15)); border-color: rgba(255,255,255,.9); }
+html.glass .ring .fg { stroke: url(#gOk) #62d8f5; filter: drop-shadow(0 0 5px rgba(120,205,255,.55)); }
+html.glass .ring.warn .fg { stroke: url(#gHot) #ff5fae; filter: drop-shadow(0 0 6px rgba(255,95,174,.6)); }
+html.glass .ring .fg2 { stroke: url(#gIn) #e2ad4f; filter: none; }
+html.glass .ring .fg2.hot { stroke: url(#gHot) #ff5fae; }
+html.glass .ring.warn, html.glass .ring.anyhot { border-color: rgba(255,120,180,.5); background: linear-gradient(160deg, rgba(255,95,174,.14), rgba(255,95,174,.03)); box-shadow: 0 0 22px rgba(255,95,174,.22), inset 0 1px 0 rgba(255,255,255,.16); }
+html.glass body.light .ring .fg { stroke: url(#gOkL) #0f9fb5; filter: none; }
+html.glass body.light .ring.warn .fg { stroke: url(#gHotL) #d81b7a; }
+html.glass body.light .ring .fg2 { stroke: url(#gInL) #a8730f; }
+html.glass body.light .ring .fg2.hot { stroke: url(#gHotL) #d81b7a; }
+html.glass .ghost, html.glass .ring .off { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.glass body.light .ghost, html.glass body.light .ring .off { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.9); }
+html.glass body.expired .ring .off { background: linear-gradient(180deg,#ffe1a0,#f2b84b); color: #2a1c00; border-color: transparent; }
+html.glass #expired { background: rgba(255,200,90,.12); border-color: rgba(255,200,90,.42); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html.glass .bar i { background: linear-gradient(90deg,#f4fbff,#62d8f5); }
+html.glass .bar.warn i { background: linear-gradient(90deg,#ffe3f1,#ff5fae); }
+html.glass body.light .bar i { background: linear-gradient(90deg,#39a9e6,#12b3c9); }
+html.glass body.light .bar.warn i { background: linear-gradient(90deg,#ff8fc6,#d81b7a); }
+html.glass #nav { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-top-color: rgba(255,255,255,.36); box-shadow: 0 14px 34px rgba(0,0,10,.5), inset 0 1px 0 rgba(255,255,255,.24); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); }
+html.glass #nav button.on { background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 10px rgba(0,0,0,.25); }
+html.glass body.light #nav { background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.9); box-shadow: 0 12px 28px rgba(60,80,140,.22), inset 0 1px 0 #fff; }
+html.glass body.light #nav button.on { background: linear-gradient(180deg,#ffffff,rgba(255,255,255,.6)); color: #131a2c; }
+html.glass #lock input { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html.glass #go { background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); border-color: rgba(255,255,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+html.glass body.light #lock input, html.glass body.light #go { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.95); }
+html.glass .pill { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.2); color: var(--txt); }
+html.glass body.light .pill { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.9); }
+html.glass .stat .n { color: var(--txt); }
+html.glass .task { border-left-color: var(--cyan); }
+#bgc { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: none; pointer-events: none; }
+html.glass.bgc #bgc { display: block; }
+html.glass.bgc body::before { display: none; }
+.ring circle.tk, .ring circle.rl { display: none; stroke-linecap: butt; }
+html.glass .ring circle.tk { display: block; stroke: rgba(255,255,255,.30); stroke-width: 1.6; }
+html.glass body.light .ring circle.tk { stroke: rgba(19,26,44,.30); }
+html.glass .ring circle.rl { display: block; stroke: var(--pink); stroke-width: 2.2; opacity: .9; }
+html.glass .ring .pc, html.glass .ring .x b { font-family: "DIN Alternate", "DIN Condensed", "Avenir Next Condensed", ui-rounded, -apple-system, sans-serif; }
+html.glass .ring .pc { letter-spacing: .01em; }
+html.glass .ring.two .pc { font-size: 24px; }
+.cardhead h2 small { display: block; margin: 2px 0 0; }
 </style>
 </head>
 <body>
+<canvas id="bgc" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#62d8f5"/></linearGradient>
+<linearGradient id="gHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#ff5fae"/></linearGradient>
+<linearGradient id="gIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#e2ad4f"/></linearGradient>
+<linearGradient id="gOkL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39a9e6"/><stop offset="1" stop-color="#0f9fb5"/></linearGradient>
+<linearGradient id="gHotL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fc6"/><stop offset="1" stop-color="#d81b7a"/></linearGradient>
+<linearGradient id="gInL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3b55a"/><stop offset="1" stop-color="#a8730f"/></linearGradient>
+</defs></svg>
 <div id="lock">
-  <h1>🔒 AI 算力用量</h1>
+  <h1><span class="emo">🔒 </span>AI 算力用量</h1>
   <input id="pw" type="password" autocomplete="current-password" placeholder="輸入密碼">
   <div><button id="go">解鎖</button></div>
   <div id="msg"></div>
 </div>
 <div id="board" class="hidden">
   <div id="top">
-    <h1>⚡ AI 算力用量</h1>
+    <h1><span class="emo">⚡ </span>AI 算力用量</h1>
     <button id="theme" class="ghost">切換深淺色</button>
     <button id="logout" class="ghost">登出</button>
   </div>
   <div id="sub"></div><div id="failmsg"></div>
-  <div id="expired" class="hidden">資料過期：超過 2 小時沒更新</div>
+  <div id="expired" class="hidden"></div>
   <section id="tab1">
-    <div class="card"><h2>這一週用了多少<small>已用％・粉紅＝已用 80% 以上</small></h2><div class="rings" id="rings"></div></div>
+    <div class="card"><div class="cardhead"><h2>這一週用了多少<small id="rnote">已用％・粉紅＝已用 80% 以上</small></h2><button id="tmode" class="ghost">看日期</button></div><div class="rings" id="rings"></div></div>
     <div class="card"><h2>各家細項<small>5 小時 vs 每週（已用％）</small></h2><div id="detail"></div></div>
     <div class="card"><h2>本月／各週額度紀錄</h2><div id="hist"></div></div>
   </section>
@@ -121,11 +209,11 @@ body.expired .card { filter: grayscale(1); opacity: .55; }
     <div class="card hero"><h2 id="wtitle">👷 工人池</h2><div class="s" id="wsub"></div></div>
     <div class="stats" id="wstats"></div>
     <div class="card"><div class="pills" id="wpills"></div></div>
-    <h2 style="font-size:15px;margin:12px 4px 0">⏳ 正在做</h2>
+    <h2 style="font-size:15px;margin:12px 4px 0"><span class="emo">⏳ </span>正在做</h2>
     <div id="wtasks"></div>
   </section>
 </div>
-<nav id="nav" class="hidden"><button id="n1" class="on">⚡ 算力用量</button><button id="n2">👷 工人池</button></nav>
+<nav id="nav" class="hidden"><button id="n1" class="on"><span class="emo">⚡ </span>算力用量</button><button id="n2"><span class="emo">👷 </span>工人池</button></nav>
 <script>
 // ==BEGIN decryptQuota==
 const PBKDF2_ITER = 200000;
@@ -149,11 +237,17 @@ async function decryptQuota(arrayBuffer, password) {
 }
 // ==END decryptQuota==
 
-const STORE_KEY = "qb_pw", THEME_KEY = "qb_theme";
+const STORE_KEY = "qb_pw", THEME_KEY = "qb_theme", TMODE_KEY = "qb_tmode";
+const DEMO = false;
+const root = document.documentElement;
+const EM = (e) => (root.classList.contains("glass") ? "" : e + " ");   // 玻璃風格不顯示表情符號
+// 各家官方的即時用量頁。只是一般連結，不會把看板上的資料帶出去。
+const OFFICIAL = { "Grok Build": "https://grok.com/dashboard/usage", "Claude": "https://claude.ai/settings/usage", "Codex": "https://chatgpt.com/codex/settings/usage" };
+let DOUBLE_RING = true;    // true＝大圈裡面再畫一圈 5 小時額度
 const STALE_MS = 2 * 3600 * 1000;
 const REFETCH_TICKS = 300;
 const $ = (id) => document.getElementById(id);
-const st = { pw: null, data: null, busy: false, tick: 0 };
+const st = { gen: 0, pw: null, data: null, busy: false, tick: 0, min: -1, abs: false };
 
 // ---------- 時間（一律台北） ----------
 const fmtDay = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -172,36 +266,65 @@ const ORDER = [["Grok Build", "Grok"], ["Claude", "Claude"], ["Codex", "Codex"],
 function findProv(d, name) { return (d.providers || []).find((p) => p.name === name); }
 function weeklyOf(p) { return (p.buckets || []).find((b) => /每週/.test(b.label) && !/Fable|Claude\/GPT/.test(b.label)) || (p.buckets || []).find((b) => /每週/.test(b.label)); }
 function fiveOf(p) { return (p.buckets || []).find((b) => /5 小時/.test(b.label) && !/Claude\/GPT/.test(b.label)); }
-const CIRC = 2 * Math.PI * 42;
-function ring(parent, title, p) {
+const CIRC = 2 * Math.PI * 42, CIRC2 = 2 * Math.PI * 31, CIRC3 = 2 * Math.PI * 48.6;
+const timeNodes = [];   // 會隨時間變的「重置」文字；每分鐘只改這些文字
+// 距離重置還有多久；已經過了就回空字串
+function leftText(t) { const ms = t.getTime() - Date.now(); if (ms <= 0) return ""; const m = Math.max(1, Math.floor(ms / 60000)); const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; if (d > 0) return d + "天" + h + "時"; if (h > 0) return h + "時" + mm + "分"; return mm + "分"; }
+function paintTimes() {
+  for (const n of timeNodes) {
+    if (n.short) n.el.textContent = n.r ? "・" + (st.abs ? mdHM(n.r) : (leftText(n.r) || "待更新")) : "";
+    else n.el.textContent = !n.r ? "重置時間未知" : st.abs ? mdHM(n.r) + " 重置" : (leftText(n.r) ? leftText(n.r) + "後重置" : "等下一次更新");
+  }
+}
+function applyTmode() { $("tmode").textContent = st.abs ? "看倒數" : "看日期"; paintTimes(); }
+function shortLabel(l) { return String(l).replace(/^每週（(.+)）$/, "$1 每週"); }
+function ring(parent, name, title, p) {
   const w = p && weeklyOf(p);
   const cell = mk("div", "ring", parent);
   mk("div", "nm", cell, title);
   const gw = mk("div", "gw", cell);
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); gw.appendChild(svg);
-  for (const c of ["tr", "fg"]) { const e = document.createElementNS(NS, "circle"); e.setAttribute("class", c); e.setAttribute("cx", 50); e.setAttribute("cy", 50); e.setAttribute("r", 42); svg.appendChild(e); }
+  const circle = (cls, rad, len) => { const e = document.createElementNS(NS, "circle"); e.setAttribute("class", cls); e.setAttribute("cx", 50); e.setAttribute("cy", 50); e.setAttribute("r", rad); e.setAttribute("stroke-dasharray", len + " " + len); svg.appendChild(e); return e; };
+  circle("tr", 42, CIRC); const fg = circle("fg", 42, CIRC);
+  // 外圍一圈刻度；80% 之後那一段畫成粉紅線（只有玻璃風格會顯示）
+  circle("tk", 48.6, 0).setAttribute("stroke-dasharray", "0.7 " + (CIRC3 / 60 - 0.7));
+  const rl = circle("rl", 48.6, 0); rl.setAttribute("stroke-dasharray", (CIRC3 * 0.2) + " " + CIRC3); rl.setAttribute("stroke-dashoffset", String(-CIRC3 * 0.8));
   const ct = mk("div", "ct", gw);
-  if (!w || typeof w.remaining !== "number") {
-    mk("div", "pc", ct, "—"); mk("div", "pl", ct, "無資料");
-    svg.lastChild.setAttribute("stroke-dasharray", CIRC + " " + CIRC); svg.lastChild.setAttribute("stroke-dashoffset", CIRC);
-    return;
-  }
-  const used = clampPct(100 - w.remaining);
-  svg.lastChild.setAttribute("stroke-dasharray", CIRC + " " + CIRC);
-  svg.lastChild.setAttribute("stroke-dashoffset", String(CIRC * (1 - used / 100)));
-  mk("div", "pc", ct, used + "%"); mk("div", "pl", ct, "已用");
+  const link = () => { if (!OFFICIAL[name]) return; const a = mk("a", "off", cell, "官方即時 ↗"); a.href = OFFICIAL[name]; a.target = "_blank"; a.rel = "noopener noreferrer"; };
+  const buckets = (p && p.buckets) || [], has = !!w && typeof w.remaining === "number", used = has ? clampPct(100 - w.remaining) : 0;
+  fg.setAttribute("stroke-dashoffset", String(CIRC * (1 - used / 100)));
+  mk("div", "pc", ct, has ? used + "%" : "—"); mk("div", "pl", ct, has ? "已用" : "無資料");
   if (used >= 80) cell.classList.add("warn");
-  const r = toDate(w.reset_at);
-  mk("div", "rs", cell, r ? mdHM(r) + " 重置" : "重置時間未知");
-  const f = fiveOf(p);
-  mk("div", "h5", cell, f && typeof f.remaining === "number" ? "5 小時額度 " + clampPct(100 - f.remaining) + "%" : "5 小時額度 —");
-  if (w.note && /未確認/.test(w.note)) mk("div", "un", cell, "⚠ 未確認（暫當已用換算）");
-  if (p.stale) mk("div", "un", cell, "⚠ 這家沿用舊資料");
+  let anyHot = false;
+  const f = p && fiveOf(p);
+  if (DOUBLE_RING && f && typeof f.remaining === "number") {
+    const u5 = clampPct(100 - f.remaining);
+    circle("tr tr2", 31, CIRC2);
+    circle("fg2" + (u5 >= 80 ? " hot" : ""), 31, CIRC2).setAttribute("stroke-dashoffset", String(CIRC2 * (1 - u5 / 100)));
+    cell.classList.add("two");
+  }
+  if (has) timeNodes.push({ el: mk("div", "rs", cell), r: toDate(w.reset_at) });
+  else if (buckets.length) mk("div", "rs", cell, "每週沒有資料");
+  // 這一家其餘每一格額度各一行（5 小時、Fable 等），不用往下滑就看得到
+  for (const b of buckets) {
+    if (b === w) continue;
+    const u = typeof b.remaining === "number" ? clampPct(100 - b.remaining) : null;
+    const x = mk("div", "x" + (u != null && u >= 80 ? " hot" : ""), cell);
+    mk("span", "", x, shortLabel(b.label) + " "); mk("b", "", x, u == null ? "—" : u + "%");
+    timeNodes.push({ el: mk("span", "t", x), r: toDate(b.reset_at), short: true });
+    if (u != null && u >= 80) anyHot = true;
+  }
+  if (anyHot) cell.classList.add("anyhot");
+  if (has && w.note && /未確認/.test(w.note)) mk("div", "un", cell, "⚠ 未確認（暫當已用換算）");
+  if (p && p.stale) mk("div", "un", cell, "⚠ 這家沿用舊資料");
+  link();
 }
 function paintRings(d) {
-  const box = $("rings"); box.textContent = "";
-  for (const [name, title] of ORDER) ring(box, title, findProv(d, name));
+  const box = $("rings"); box.textContent = ""; timeNodes.length = 0;
+  $("rnote").textContent = DOUBLE_RING ? "外圈每週・內圈 5 小時・粉紅＝80% 以上" : "已用％・粉紅＝已用 80% 以上";
+  for (const [name, title] of ORDER) ring(box, name, title, findProv(d, name));
+  paintTimes();
 }
 function paintDetail(d) {
   const box = $("detail"); box.textContent = "";
@@ -248,25 +371,25 @@ function paintWorkers(d) {
   const w = d.workers;
   const title = $("wtitle"), sub = $("wsub"), stats = $("wstats"), pills = $("wpills"), tasks = $("wtasks");
   stats.textContent = ""; pills.textContent = ""; tasks.textContent = "";
-  if (!w) { title.textContent = "👷 工人池"; sub.textContent = "這份資料還沒有工人池欄位（等下一次收集）"; mk("div", "empty", tasks, "尚無資料"); return; }
+  if (!w) { title.textContent = EM("👷") + "工人池"; sub.textContent = "這份資料還沒有工人池欄位（等下一次收集）"; mk("div", "empty", tasks, "尚無資料"); return; }
   const total = (w.running || 0) + (w.queued || 0);
-  title.textContent = "👷 工人池・" + total + " 個任務";
+  title.textContent = EM("👷") + "工人池・" + total + " 個任務";
   const wt = toDate(w.checked_at);
   sub.textContent = "正在做 " + (w.running || 0) + " 件・排隊 " + (w.queued || 0) + " 件・更新 " + (wt ? hm(wt) : "—");
-  for (const [cls, l, n] of [["a", "⏳ 正在做", w.running], ["b", "🕒 排隊／等前一件", w.queued], ["c", "✅ 今天完成", w.done_today], ["d", "🟠 今天沒做完", w.failed_today]]) {
+  for (const [cls, l, n] of [["a", EM("⏳") + "正在做", w.running], ["b", EM("🕒") + "排隊／等前一件", w.queued], ["c", EM("✅") + "今天完成", w.done_today], ["d", EM("🟠") + "今天沒做完", w.failed_today]]) {
     const s = mk("div", "stat " + cls, stats); mk("div", "l", s, l); mk("div", "n", s, String(n || 0));
   }
-  for (const m of ["claude", "codex", "agy", "hermes"]) mk("span", "pill " + m, pills, "🤖 " + MNAME[m] + " 工人 " + ((w.counts || {})[m] || 0));
-  mk("span", "pill q", pills, "🕒 排隊 " + (w.queued || 0));
-  if (!(w.tasks || []).length) { mk("div", "empty card", tasks, "目前沒有正在做的任務 ☕"); }
+  for (const m of ["claude", "codex", "agy", "hermes"]) mk("span", "pill " + m, pills, EM("🤖") + "" + MNAME[m] + " 工人 " + ((w.counts || {})[m] || 0));
+  mk("span", "pill q", pills, EM("🕒") + "排隊 " + (w.queued || 0));
+  if (!(w.tasks || []).length) { mk("div", "empty card", tasks, "目前沒有正在做的任務" + (EM("☕") ? " ☕" : "")); }
   for (const t of w.tasks || []) {
     const c = mk("div", "card task", tasks);
     mk("div", "tt", c, "#" + t.no + " " + t.title);
-    const tm = mk("div", "tm", c); mk("span", "pill " + t.model, tm, MNAME[t.model] || t.model); mk("span", "", tm, "⏱ " + dur(t.secs));
-    mk("div", "pg", c, "📍 跑到這裡：" + t.progress);
+    const tm = mk("div", "tm", c); mk("span", "pill " + t.model, tm, MNAME[t.model] || t.model); mk("span", "", tm, EM("⏱") + "" + dur(t.secs));
+    mk("div", "pg", c, EM("📍") + "跑到這裡：" + t.progress);
   }
   if ((w.queue_items || []).length) {
-    mk("h2", "", tasks, "🕒 排隊中").style.cssText = "font-size:15px;margin:12px 4px 0";
+    mk("h2", "", tasks, EM("🕒") + "排隊中").style.cssText = "font-size:15px;margin:12px 4px 0";
     for (const q of w.queue_items) { const c = mk("div", "card", tasks); mk("div", "tt", c, q.title); }
   }
   const sr = w.sources || {};
@@ -283,7 +406,10 @@ function updateTick() {
   const d = st.data; if (!d) return;
   const u = toDate(d.updated_at);
   const expired = !u || Date.now() - u.getTime() > STALE_MS;
+  $("expired").textContent = u ? "超過 2 小時沒更新，數字停在 " + mdHM(u) : "更新時間不明";
   $("expired").classList.toggle("hidden", !expired);
+  const mi = Math.floor(Date.now() / 60000);
+  if (mi !== st.min) { st.min = mi; paintTimes(); }
   document.body.classList.toggle("expired", expired);
 }
 
@@ -296,6 +422,7 @@ function showTab(n) {
 function applyTheme(t) {
   document.body.classList.toggle("light", t === "light");
   document.documentElement.style.colorScheme = t === "light" ? "light" : "dark";
+  drawBg();
 }
 function themeGet() { try { return localStorage.getItem(THEME_KEY) || "dark"; } catch (e) { return "dark"; } }
 
@@ -316,22 +443,24 @@ async function fetchEnc() {
 }
 async function load(typedPw) {
   if (st.busy) return; st.busy = true;
-  const pw = typedPw != null ? typedPw : st.pw;
+  const pw = typedPw != null ? typedPw : st.pw, gen = st.gen, gone = () => gen !== st.gen;   // gone：等待期間按了登出，這次結果整個丟掉
   try {
     let buf;
     try { buf = await fetchEnc(); }
-    catch (e) { if (st.data) $("failmsg").textContent = "這次更新失敗，顯示上次資料"; else showLock("讀取失敗，請稍後再試"); return; }
+    catch (e) { if (gone()) return; if (st.data) $("failmsg").textContent = "這次更新失敗，顯示上次資料"; else showLock("讀取失敗，請稍後再試"); return; }
+    if (gone()) return;
     let data;
     try { data = await decryptQuota(buf, pw); }
-    catch (e) { st.pw = null; st.data = null; storeDel(); showLock("密碼不對"); return; }
+    catch (e) { if (gone()) return; st.pw = null; st.data = null; storeDel(); showLock("密碼不對"); return; }
+    if (gone()) return;
     st.pw = pw; storeSet(pw); st.data = data; $("failmsg").textContent = "";
     showBoard();
     try { paint(data); } catch (e) { $("failmsg").textContent = "畫面更新出錯：" + (e && e.message); }
-  } finally { st.busy = false; }
+  } finally { if (!gone()) st.busy = false; }
 }
 function logout() {
-  storeDel(); st.pw = null; st.data = null;
-  for (const id of ["rings", "detail", "hist", "wstats", "wpills", "wtasks"]) $(id).textContent = "";
+  st.gen++; st.busy = false; storeDel(); st.pw = null; st.data = null; timeNodes.length = 0;
+  for (const id of ["rings", "detail", "hist", "wtitle", "wsub", "wstats", "wpills", "wtasks"]) $(id).textContent = "";
   $("sub").textContent = ""; $("failmsg").textContent = ""; $("expired").classList.add("hidden");
   document.body.classList.remove("expired"); showLock("");
 }
@@ -341,16 +470,64 @@ $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").clic
 $("logout").addEventListener("click", logout);
 $("n1").addEventListener("click", () => showTab(1));
 $("n2").addEventListener("click", () => showTab(2));
+window.addEventListener("resize", () => { st.bgDirty = true; });   // 轉向或改大小：下一次心跳重畫背景
+$("tmode").addEventListener("click", () => { st.abs = !st.abs; try { localStorage.setItem(TMODE_KEY, st.abs ? "abs" : "left"); } catch (e) { /* 忽略 */ } applyTmode(); });
 $("theme").addEventListener("click", () => {
   const t = document.body.classList.contains("light") ? "dark" : "light";
   try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 忽略 */ }
   applyTheme(t);
 });
 applyTheme(themeGet());
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.pw) load(); });
-setInterval(() => { st.tick++; updateTick(); if (st.pw && st.tick % REFETCH_TICKS === 0) load(); }, 1000);
-const saved = storeGet();
-if (saved) { st.pw = saved; load(); } else { showLock(""); }
+try { st.abs = localStorage.getItem(TMODE_KEY) === "abs"; } catch (e) { /* 忽略 */ }
+applyTmode();
+// 手機切回這一頁時：補抓一次資料，並立刻把時間文字更新
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (st.pw) load(); st.min = -1; updateTick(); });
+setInterval(() => { st.tick++; updateTick(); if (st.bgDirty) { st.bgDirty = false; drawBg(); } if (st.pw && st.tick % REFETCH_TICKS === 0) load(); }, 1000);
+// ---------- 玻璃風格的背景：用程式畫一次，不載入任何圖片 ----------
+function folds(ctx, w, h, L, dpr) {   // 幾道由左下往右上的光摺：頂端亮、往下漸暗
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, L ? "#f3f6fc" : "#02040a"); g.addColorStop(1, L ? "#dbe6f8" : "#050f2a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const S = Math.max(w, h);
+  const stops = L ? [[0, "rgba(255,255,255,.98)"], [0.05, "rgba(150,190,255,.75)"], [0.3, "rgba(120,160,240,.38)"], [1, "rgba(210,225,250,0)"]]
+                  : [[0, "rgba(170,205,255,.92)"], [0.035, "rgba(64,120,255,.86)"], [0.22, "rgba(16,56,180,.72)"], [0.6, "rgba(6,20,84,.42)"], [1, "rgba(2,6,24,0)"]];
+  for (const [x0, y0, a1, b1, a2, b2, x1, y1, wd] of [[-0.25, 0.62, 0.20, 0.42, 0.55, 0.16, 1.25, -0.12, 0.30], [-0.20, 1.02, 0.25, 0.74, 0.60, 0.40, 1.30, 0.14, 0.40], [0.00, 1.30, 0.40, 1.02, 0.78, 0.72, 1.35, 0.50, 0.34], [0.40, 1.36, 0.68, 1.16, 0.98, 0.98, 1.40, 0.86, 0.26]]) {
+    const dx = (x1 - x0) * w, dy = (y1 - y0) * h, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, W = wd * S;
+    const P = [x0 * w, y0 * h, a1 * w, b1 * h, a2 * w, b2 * h, x1 * w, y1 * h];
+    ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.bezierCurveTo(P[2], P[3], P[4], P[5], P[6], P[7]);
+    ctx.lineTo(P[6] + nx * W, P[7] + ny * W); ctx.bezierCurveTo(P[4] + nx * W, P[5] + ny * W, P[2] + nx * W, P[3] + ny * W, P[0] + nx * W, P[1] + ny * W); ctx.closePath();
+    const mx = (P[2] + P[4]) / 2, my = (P[3] + P[5]) / 2, gr = ctx.createLinearGradient(mx, my, mx + nx * W, my + ny * W);
+    for (const [o, c] of stops) gr.addColorStop(o, c);
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.bezierCurveTo(P[2], P[3], P[4], P[5], P[6], P[7]);
+    const sg = ctx.createLinearGradient(P[0], P[1], P[6], P[7]);
+    sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.45, L ? "rgba(255,255,255,.95)" : "rgba(205,228,255,.85)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = sg; ctx.lineWidth = 1.2 * dpr; ctx.shadowColor = L ? "rgba(120,160,255,.6)" : "rgba(90,150,255,.9)"; ctx.shadowBlur = 14 * dpr; ctx.stroke(); ctx.shadowBlur = 0;
+  }
+}
+function grain(ctx, w, h, L) {   // 一層很淡的顆粒，再把四周壓暗一點
+  const n = document.createElement("canvas"); n.width = n.height = 128;
+  const nx = n.getContext("2d"), im = nx.createImageData(128, 128);
+  let seed = 12345;   // 固定種子：每次畫出來都一樣
+  for (let i = 0; i < im.data.length; i += 4) { seed = (seed * 1664525 + 1013904223) >>> 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = L ? 0 : 255; im.data[i + 3] = (seed >>> 24) % 22; }
+  nx.putImageData(im, 0, 0);
+  ctx.fillStyle = ctx.createPattern(n, "repeat"); ctx.fillRect(0, 0, w, h);
+  const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.2, w / 2, h * 0.5, Math.max(w, h) * 0.75);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, L ? "rgba(120,140,190,.18)" : "rgba(0,0,0,.55)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+}
+function drawBg() {
+  root.classList.remove("bgc");   // 先退回 CSS 的斜光背景；整張畫完才換成畫布
+  if (!root.classList.contains("glass")) return;
+  try {
+    const cv = $("bgc"), dpr = Math.min(2, window.devicePixelRatio || 1), L = document.body.classList.contains("light");
+    const w = cv.width = Math.round(window.innerWidth * dpr), h = cv.height = Math.round(window.innerHeight * dpr), ctx = cv.getContext("2d");
+    folds(ctx, w, h, L, dpr); grain(ctx, w, h, L);
+    root.classList.add("bgc");
+  } catch (e) { /* 背景只是裝飾，畫不出來就用 CSS 背景 */ }
+}
+function boot() { const saved = storeGet(); if (saved) { st.pw = saved; load(); } else { showLock(""); } }
+if (DEMO && typeof bootDemo === "function") bootDemo(); else boot();
 </script>
 </body>
 </html>
