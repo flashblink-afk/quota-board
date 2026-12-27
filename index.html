@@ -36,10 +36,6 @@ button { font: inherit; cursor: pointer; }
 #top h1 { font-size: 17px; margin: 0; white-space: nowrap; flex: 1 1 auto; }
 #sub { color: var(--sub); font-size: 11px; margin: 0 0 4px; min-height: 14px; }
 #failmsg { color: var(--pink); font-size: 12px; }
-#fresh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-#fresh #sub { font-size: 13px; margin: 0; }
-#refresh { flex: none; text-decoration: none; color: var(--txt); font-size: 15px; font-weight: 700; padding: 10px 22px; }
-#askhint { color: var(--sub); font-size: 13px; line-height: 1.5; margin: 4px 0; }
 #expired { background: rgba(227,179,65,.14); color: var(--warm); border: 1px solid rgba(227,179,65,.45); font-weight: 700; text-align: center; padding: 8px; border-radius: 12px; margin: 6px 0; font-size: 13px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 8px 0; box-shadow: var(--glow); backdrop-filter: blur(8px); }
 .card h2 { font-size: 15px; margin: 0 0 8px; }
@@ -202,8 +198,7 @@ html.glass .ring.two .pc { font-size: 24px; }
     <button id="theme" class="ghost">切換深淺色</button>
     <button id="logout" class="ghost">登出</button>
   </div>
-  <div id="fresh"><div id="sub"></div><a id="refresh" class="ghost" target="_blank" rel="noopener noreferrer" href="https://github.com/flashblink-afk/quota-board/issues/new?title=%E6%9B%B4%E6%96%B0%E7%9C%8B%E6%9D%BF&amp;body=%E6%8C%89%E4%B8%8B%E9%9D%A2%E7%9A%84%E7%B6%A0%E8%89%B2%E6%8C%89%E9%88%95%E9%80%81%E5%87%BA%EF%BC%8C%E5%86%8D%E5%9B%9E%E5%88%B0%E7%9C%8B%E6%9D%BF%E3%80%82">更新</a></div>
-  <div id="askhint" class="hidden">在 GitHub 按綠色按鈕送出，再回到這裡。過幾分鐘看上面的「資料時間」：變新就是更新了；沒變，多半是雲端電腦在休息，它醒來會自己更新。</div><div id="failmsg"></div>
+  <div id="sub"></div><div id="failmsg"></div>
   <div id="expired" class="hidden"></div>
   <section id="tab1">
     <div class="card"><div class="cardhead"><h2>這一週用了多少<small id="rnote">已用％・粉紅＝已用 80% 以上</small></h2><button id="tmode" class="ghost">看日期</button></div><div class="rings" id="rings"></div></div>
@@ -249,10 +244,11 @@ const EM = (e) => (root.classList.contains("glass") ? "" : e + " ");   // 玻璃
 // 各家官方的即時用量頁。只是一般連結，不會把看板上的資料帶出去。
 const OFFICIAL = { "Grok Build": "https://grok.com/dashboard/usage", "Claude": "https://claude.ai/settings/usage", "Codex": "https://chatgpt.com/codex/settings/usage" };
 let DOUBLE_RING = true;    // true＝大圈裡面再畫一圈 5 小時額度
-const STALE_MS = 2 * 3600 * 1000;
+const SLOTS = [1, 7, 10, 13, 16, 19, 22];   // 台北幾點更新，和 quota_board_loop.py 一樣
+const GRACE_MS = 3600 * 1000;               // 該更新的時間過了 1 小時還沒更新，才算沒更新
 const REFETCH_TICKS = 300;
 const $ = (id) => document.getElementById(id);
-const st = { gen: 0, pw: null, data: null, busy: false, tick: 0, min: -1, abs: false, quickUntil: 0 };
+const st = { gen: 0, pw: null, data: null, busy: false, tick: 0, min: -1, abs: false };
 
 // ---------- 時間（一律台北） ----------
 const fmtDay = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hourCycle: "h23", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -403,15 +399,21 @@ function paintWorkers(d) {
 
 function paint(d) {
   const u = toDate(d.updated_at);
-  $("sub").textContent = "資料時間 " + (u ? mdHM(u) : "不明") + "（台北）";
+  $("sub").textContent = "更新 " + (u ? mdHM(u) : "—") + "（台北）";
   paintRings(d); paintDetail(d); paintHist(d); paintWorkers(d);
   updateTick();
+}
+// 最近一個「過了 1 小時、應該已經更新好」的時間（台北固定 UTC+8）
+function dueSlot(now) {
+  const t = now - GRACE_MS + 8 * 3600000, day = Math.floor(t / 86400000) * 86400000, h = Math.floor((t - day) / 3600000);
+  const past = SLOTS.filter((s) => s <= h);
+  return (past.length ? day + past[past.length - 1] * 3600000 : day - 2 * 3600000) - 8 * 3600000;
 }
 function updateTick() {
   const d = st.data; if (!d) return;
   const u = toDate(d.updated_at);
-  const expired = !u || Date.now() - u.getTime() > STALE_MS;
-  $("expired").textContent = u ? "超過 2 小時沒更新，數字停在 " + mdHM(u) : "更新時間不明";
+  const expired = !u || u.getTime() < dueSlot(Date.now());
+  $("expired").textContent = u ? "該更新的時間沒更新到，數字停在 " + mdHM(u) : "更新時間不明";
   $("expired").classList.toggle("hidden", !expired);
   const mi = Math.floor(Date.now() / 60000);
   if (mi !== st.min) { st.min = mi; paintTimes(); }
@@ -485,12 +487,9 @@ $("theme").addEventListener("click", () => {
 applyTheme(themeGet());
 try { st.abs = localStorage.getItem(TMODE_KEY) === "abs"; } catch (e) { /* 忽略 */ }
 applyTmode();
-// 「更新」：頁面是公開的，不放金鑰。連結開一頁填好的 GitHub 表單，由家暉用自己的帳號送出，雲端電腦看到就重抓。
-// 這裡不顯示進度；按過之後 10 分鐘內每 15 秒看一次有沒有新資料。
-$("refresh").addEventListener("click", () => { $("askhint").classList.remove("hidden"); st.quickUntil = Date.now() + 600000; });
 // 手機切回這一頁時：補抓一次資料，並立刻把時間文字更新
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (st.pw) load(); st.min = -1; updateTick(); });
-setInterval(() => { st.tick++; updateTick(); if (st.bgDirty) { st.bgDirty = false; drawBg(); } if (st.pw && st.tick % (Date.now() < st.quickUntil ? 15 : REFETCH_TICKS) === 0) load(); }, 1000);
+setInterval(() => { st.tick++; updateTick(); if (st.bgDirty) { st.bgDirty = false; drawBg(); } if (st.pw && st.tick % REFETCH_TICKS === 0) load(); }, 1000);
 // ---------- 玻璃風格的背景：用程式畫一次，不載入任何圖片 ----------
 function folds(ctx, w, h, L, dpr) {   // 幾道由左下往右上的光摺：頂端亮、往下漸暗
   const g = ctx.createLinearGradient(0, 0, w, h);
